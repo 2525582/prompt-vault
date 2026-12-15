@@ -2,11 +2,12 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PROMPT VAULT — ぱんだ プロンプト保管庫</title>
 <meta name="description" content="キャラ・衣装・構図プロンプトを証拠品みたいに保管して、レシートからコピーできる保管庫。">
 <style>
-:root{
+:root{color-scheme:light;
   --ink:#17181c; --paper:#f4f1e8; --cream:#fffaf0; --orange:#ff5a1f; --orange2:#ff7a2f;
   --blue:#1d3fd6; --blue2:#2a55ff; --red:#d92b2b; --muted:#6f6a5e; --line:#d8d2c2;
   --shadow:0 14px 34px rgba(10,16,60,.22);
@@ -39,7 +40,7 @@ header.top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 22px}
 .logo{display:flex;align-items:center;gap:12px}
 .logo .mark{width:46px;height:46px;border-radius:12px;background:var(--orange);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);
   display:grid;place-items:center;color:#fff;font-size:24px;transform:rotate(-4deg)}
-.logo h1{margin:0;font-size:clamp(28px,5vw,44px);letter-spacing:.06em;font-weight:900;line-height:1}
+.logo h1{margin:0;color:var(--ink);font-size:clamp(28px,5vw,44px);letter-spacing:.06em;font-weight:900;line-height:1}
 .logo h1 em{font-style:normal;color:var(--orange)}
 .logo small{display:block;margin-top:5px;font-size:11px;letter-spacing:.34em;color:var(--muted);font-weight:700}
 .top .spacer{flex:1}
@@ -67,7 +68,7 @@ header.top{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 22px}
 .shelf{display:flex;align-items:flex-end;gap:7px;overflow-x:auto;padding:10px 4px 0;scrollbar-width:none}
 .shelf::-webkit-scrollbar{display:none}
 .spine{flex:0 0 auto;width:52px;border:2px solid var(--ink);border-bottom:0;border-radius:7px 7px 0 0;color:#fff;position:relative;
-  writing-mode:vertical-rl;padding:14px 0 12px;font-weight:900;letter-spacing:.18em;font-size:14px;text-align:left;transition:transform .15s}
+  writing-mode:vertical-rl;white-space:nowrap;overflow:hidden;padding:14px 0 34px;font-weight:900;letter-spacing:.18em;font-size:14px;text-align:left;transition:transform .15s}
 .spine:hover{transform:translateY(-8px)}
 .spine.on{transform:translateY(-12px);outline:3px solid var(--orange);outline-offset:2px}
 .spine .sn{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);writing-mode:horizontal-tb;font-size:11px;background:rgba(0,0,0,.35);border-radius:99px;padding:1px 7px}
@@ -142,7 +143,7 @@ footer.note{margin-top:44px;color:var(--muted);font-size:12px;line-height:1.9;te
   </div>
 
   <div class="searchrow">
-    <label class="search"><span>⌕</span><input id="search" type="search" placeholder="名前・タグ・プロンプトの中身で検索"></label>
+    <label class="search"><span>⌕</span><input id="search" type="search" placeholder="名前・タグ・中身で検索"></label>
     <select id="sortSel" aria-label="並び替え">
       <option value="new">新しい順</option>
       <option value="old">古い順</option>
@@ -179,7 +180,7 @@ footer.note{margin-top:44px;color:var(--muted);font-size:12px;line-height:1.9;te
     linear-gradient(160deg,#2a55ff,#1a34b8 70%);
   background-size:34px 34px,34px 34px,auto;}
 .ov-inner{max-width:1120px;margin:0 auto;padding:34px 22px 30px;display:grid;grid-template-columns:minmax(300px,460px) 1fr;gap:34px;align-items:start}
-@media(max-width:860px){.ov-inner{grid-template-columns:1fr;padding:24px 14px 26px;gap:26px}}
+@media(max-width:860px){.ov-inner{grid-template-columns:1fr;padding:30px 18px 26px;gap:26px}.burst{left:-8px;font-size:17px;padding:14px 19px}.catbadge{right:2px}.chibi{left:-4px;width:100px;height:100px}.string{right:0}}
 
 /* polaroid */
 .pola-wrap{position:relative}
@@ -258,7 +259,7 @@ footer.note{margin-top:44px;color:var(--muted);font-size:12px;line-height:1.9;te
 .section{border-bottom:1.5px dashed #cfc9b4;padding:11px 0}
 .section .srow{display:flex;align-items:center;gap:11px;width:100%;background:none;border:0;text-align:left;padding:2px 0}
 .section .sno{font-size:21px;font-weight:300;color:#b9b29c;min-width:34px}
-.section .slab{font-weight:900;letter-spacing:.14em;font-size:13.5px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.section .slab{font-weight:900;letter-spacing:.1em;font-size:13.5px;flex:1;line-height:1.4;word-break:break-word}
 .section .sx{color:#9a9582;font-size:12px}
 .section .scopy{border:1.5px solid var(--ink);background:#fff;border-radius:6px;font-weight:900;font-size:12px;padding:6px 12px;flex:0 0 auto}
 .section .scopy.done{background:var(--ink);color:#ffd9c7}
@@ -500,7 +501,7 @@ function renderShelf(){
   entries.filter(e=>!e.trash).forEach(e=>{if(e.folder)folders[e.folder]=(folders[e.folder]||0)+1});
   const names=Object.keys(folders).sort((a,b)=>folders[b]-folders[a]);
   $("#shelf").innerHTML=names.map((f,i)=>{
-    const h=118+((f.length*13+i*7)%46), col=SPINE_COLORS[i%SPINE_COLORS.length];
+    const h=Math.max(132,86+f.length*17)+((i*7)%22), col=SPINE_COLORS[i%SPINE_COLORS.length];
     const dark=col==="#e8e2d2";
     return `<button class="spine ${view.folder===f?"on":""}" data-folder="${esc(f)}"
       style="height:${h}px;background:${col};${dark?"color:#17181c":""}">${esc(f)}<span class="sn">${folders[f]}</span></button>`;
