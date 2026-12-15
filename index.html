@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PROMPT VAULT — ぱんだ プロンプト保管庫</title>
-<meta name="description" content="キャラ・衣装・構図プロンプトを証拠品みたいに保管して、レシートからコピーできる保管庫。">
+<title>プロンプト目録 — ぱんだ文庫</title>
+<meta name="description" content="キャラ・衣装・構図プロンプトを目録カードみたいに保管して、項目ごとにコピーできる、ぱんだ文庫のプロンプト目録。">
 <style>
 :root{color-scheme:light;
   --ink:#17181c; --paper:#f4f1e8; --cream:#fffaf0; --orange:#ff5a1f; --orange2:#ff7a2f;
@@ -120,8 +120,8 @@ footer.note{margin-top:44px;color:var(--muted);font-size:12px;line-height:1.9;te
     <div class="logo">
       <div class="mark">★</div>
       <div>
-        <h1>PROMPT <em>VAULT</em></h1>
-        <small>ぱんだ プロンプト保管庫 ・ ARCHIVE SYS.</small>
+        <h1>プロンプト<em>目録</em></h1>
+        <small>ぱんだ文庫 ・ PANDA BUNKO</small>
       </div>
     </div>
     <div class="spacer"></div>
@@ -152,7 +152,7 @@ footer.note{margin-top:44px;color:var(--muted);font-size:12px;line-height:1.9;te
     </select>
   </div>
 
-  <div class="shelf-label">BOOKSHELF ・ フォルダ</div>
+  <div class="shelf-label">棚 ・ しおり</div>
   <div class="shelf" id="shelf"></div>
   <div class="shelf-board"></div>
   <div class="tagrow" id="tagrow"></div>
@@ -321,7 +321,7 @@ footer.note{margin-top:44px;color:var(--muted);font-size:12px;line-height:1.9;te
         <div class="pin" style="top:-6px;right:-24%"></div>
         <div class="polaroid" id="dPolaroid"></div>
         <div class="stickerbar">
-          <div class="sl">STICKERS ・ 飾りつけ</div>
+          <div class="sl">飾りつけ ・ しおりと付箋</div>
           <div class="row">
             <button class="stkbtn" id="stkChibi"><span class="o">＋</span> ちびキャラ</button>
             <button class="stkbtn" id="stkDeco"><span class="o">★</span> デコ</button>
@@ -396,13 +396,92 @@ footer.note{margin-top:44px;color:var(--muted);font-size:12px;line-height:1.9;te
 
 <div class="toast" id="toast"></div>
 
+
+<style>
+/* ===== ぱんだ文庫 redesign + fixed mobile layout ===== */
+:root{--ink:#26241f;--paper:#f6efdd;--cream:#fffaf0;--orange:#c73e2e;--orange2:#d95d43;
+  --blue:#175e63;--blue2:#1f7a80;--red:#b3312a;--muted:#7d7461;--line:#ddd2b8}
+html,body{overflow-x:clip;max-width:100%}
+body{color:var(--ink);-webkit-text-size-adjust:100%;
+  background:
+    linear-gradient(90deg,rgba(23,94,99,.07) 1px,transparent 1px),
+    linear-gradient(rgba(23,94,99,.045) 1px,transparent 1px),
+    radial-gradient(900px 500px at 85% -10%,#f3dfba 0,transparent 60%),var(--paper);
+  background-size:34px 34px,34px 34px,auto,auto}
+button{color:inherit}
+img{max-width:100%}
+.wrap,.ov-inner,.papers,.paper-row,.receipt,.polaroid,.memo,.evidence,.card,.grid{min-width:0;max-width:100%}
+.logo .mark{border-radius:50%;background:var(--blue);transform:rotate(-6deg)}
+.logo h1,.cathead h2,.receipt h3,.sheet h3{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+.tab.on{background:var(--blue)}
+.tab.on .n{color:var(--blue)}
+.cathead .kanji{background:var(--blue);color:#f6efdd;border-radius:50%}
+.cathead .count b{color:var(--orange)}
+.card{box-shadow:5px 5px 0 rgba(23,94,99,.55);border-radius:10px}
+.card .chead{background:#123f43}
+.card .copybtn{background:var(--orange)}
+.card .newburst{background:transparent;color:var(--red);border:2.5px solid var(--red);border-radius:50%;
+  width:52px;height:52px;display:grid;place-items:center;padding:0;clip-path:none;left:8px;font-size:13px;
+  background:rgba(255,250,240,.88)}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(215px,100%),1fr))}
+@media(max-width:520px){.grid{grid-template-columns:repeat(auto-fill,minmax(min(158px,100%),1fr))}}
+.overlay{width:100dvw;height:100dvh;overflow:hidden}
+.ov-head{background:#123f43}
+.ov-head .no{color:#f0b429}
+.ov-head .t{min-width:0}
+.ov-body{overflow-x:clip;
+  background:
+    linear-gradient(90deg,rgba(23,94,99,.13) 1px,transparent 1px),
+    linear-gradient(rgba(23,94,99,.07) 1px,transparent 1px),
+    linear-gradient(165deg,#f8f1de,#eee2c6 75%);
+  background-size:34px 34px,34px 34px,auto}
+.ov-inner{grid-template-columns:minmax(0,460px) minmax(0,1fr);width:100%}
+@media(max-width:860px){.ov-inner{grid-template-columns:minmax(0,1fr)}}
+.string,.pin{display:none}
+.polaroid{background:#fffdf4;border:1.5px solid var(--ink);box-shadow:8px 8px 0 rgba(23,94,99,.45);transform:rotate(-.6deg)}
+.polaroid .photo{border:1px solid var(--line)}
+.burst{background:rgba(255,250,240,.92);color:var(--red);border:3.5px solid var(--red);border-radius:50%;
+  width:82px;height:82px;display:grid;place-items:center;padding:0;clip-path:none;font-size:19px;
+  top:-18px;left:-10px;transform:rotate(-12deg)}
+@media(max-width:860px){.burst{left:2px;width:70px;height:70px;font-size:16px}}
+.stamp{border-color:var(--blue);color:var(--blue)}
+.stamp.round{border-color:var(--red);color:var(--red)}
+.catbadge{right:6px;max-width:78%}
+.catbadge .a{background:var(--blue)}
+.catbadge .b{max-width:min(230px,62vw)}
+.stickerbar{border-color:rgba(38,36,31,.4);background:rgba(255,250,240,.75);color:var(--ink)}
+.stickerbar .sl{color:var(--orange)}
+.stkbtn{border-color:var(--ink);color:var(--ink);background:#fffdf4}
+.stkbtn:active{background:var(--blue);color:#fff}
+.stkbtn .o{color:var(--orange)}
+.memo,.evidence{clip-path:none;border:1.5px solid var(--ink);box-shadow:6px 6px 0 rgba(199,62,46,.35);background:#fffdf4}
+.memo .lab{background:var(--blue)}
+.evidence .eh b{color:var(--blue)}
+.dtag{border-radius:99px;clip-path:none;padding-left:14px;max-width:100%;overflow-wrap:anywhere}
+.dtag::before{display:none}
+.receipt{clip-path:none;border:1.5px solid var(--ink);box-shadow:8px 8px 0 rgba(23,94,99,.4);transform:none;
+  background:
+    repeating-linear-gradient(transparent 0 30px,rgba(23,94,99,.14) 30px 31px),
+    #fffdf4}
+.receipt::before{background:rgba(23,94,99,.4);width:104px}
+.receipt h3{font-size:clamp(22px,6vw,30px);letter-spacing:.22em;text-indent:.22em;overflow-wrap:anywhere}
+.section .srow{flex-wrap:wrap}
+.section .slab{min-width:0;color:var(--ink)}
+.section .scopy{color:var(--ink)}
+.section .sbody{margin-left:0;background:#123f43;color:#f6efdd}
+.sec-head button{color:var(--ink)}
+.actbtn{color:var(--ink)}
+.actbtn.primary{background:var(--orange);color:#fff}
+.actbtn.danger{color:var(--red)}
+.rail button.on{background:var(--blue)}
+</style>
 <script>
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const CATS={chr:{k:"人",en:"CHARACTER",jp:"キャラ",lab:"TARGET"},out:{k:"衣",en:"OUTFIT",jp:"衣装",lab:"CASE"},
-  duo:{k:"双",en:"DUO",jp:"二人",lab:"TARGET"},cmp:{k:"構",en:"COMPOSITION",jp:"構図",lab:"CASE"},
-  bg:{k:"景",en:"BACKGROUND",jp:"背景",lab:"CASE"},etc:{k:"他",en:"OTHER",jp:"その他",lab:"CASE"}};
-const SPINE_COLORS=["#ff5a1f","#17181c","#2a55ff","#e8e2d2","#7a1f2b","#0f6b5c","#5b3a8e","#c98a12"];
+const CATS={chr:{k:"人",en:"CHARACTER",jp:"キャラ",lab:"目録"},out:{k:"衣",en:"OUTFIT",jp:"衣装",lab:"目録"},
+  duo:{k:"双",en:"DUO",jp:"二人",lab:"目録"},cmp:{k:"構",en:"COMPOSITION",jp:"構図",lab:"目録"},
+  bg:{k:"景",en:"BACKGROUND",jp:"背景",lab:"目録"},etc:{k:"他",en:"OTHER",jp:"その他",lab:"目録"}};
+const SPINE_COLORS=["#175e63","#c73e2e","#d9a441","#2b2b30","#7a4a63","#4a6741","#8a5a33","#e8e0c8"];
 const HUES=[18,222,340,150,262,38,196,96];
 const KEY="pandaPromptVaultV1";
 
@@ -415,14 +494,14 @@ function seed(){
    mk(0,{title:"チェックリボン × デニム",sub:"カジュアル衣装セット",cat:"out",folder:"カジュアル",tags:["ジーンズ","厚底ブーツ","アクセサリー"],hue:18,
      sections:[{label:"BASE PROMPT",text:"1girl, solo, full body, red gingham off-shoulder crop top with ribbon, high-waist flare jeans, platform loafers, long wavy hair, standing, plain background"},
                {label:"NEGATIVE",text:"lowres, bad anatomy, bad hands, extra fingers, cropped, watermark, text"}]}),
-   mk(1,{title:"黒ジャケットの護衛",sub:"護衛の男",cat:"chr",folder:"アストラル異能協会",tags:["サングラス","ミリタリー"],hue:222,fav:true,
+   mk(1,{title:"黒ジャケットの護衛",sub:"護衛の男",cat:"chr",folder:"星屑異能協会",tags:["サングラス","ミリタリー"],hue:222,fav:true,
      sections:[{label:"BASE PROMPT",text:"1boy, solo, full body, tall muscular man, black sunglasses, brown bomber jacket, black shirt, camouflage cargo pants, combat boots, holding a large rifle, confident stance"},
                {label:"CHARACTER 1",text:"short messy black hair, sharp jawline, scar on cheek, stern expression"},
                {label:"NEGATIVE",text:"lowres, bad anatomy, deformed hands, extra limbs, blurry, watermark"}]}),
-   mk(2,{title:"白髪の青年・日常",sub:"白髪の青年",cat:"chr",folder:"ヤサカ事務所",tags:["白髪","Tシャツ"],hue:196,
+   mk(2,{title:"白髪の青年・日常",sub:"白髪の青年",cat:"chr",folder:"探偵事務所",tags:["白髪","Tシャツ"],hue:196,
      sections:[{label:"BASE PROMPT",text:"1boy, solo, full body, young man with messy white hair, cat-print white t-shirt, navy shorts, barefoot, gentle closed-eye smile, hands in pockets"},
                {label:"NEGATIVE",text:"lowres, bad anatomy, extra fingers, cropped feet, watermark"}]}),
-   mk(3,{title:"病室の影",sub:"白髪の青年・絶望",cat:"chr",folder:"ヤサカ事務所",tags:["病院","ホラー"],hue:262,
+   mk(3,{title:"病室の影",sub:"白髪の青年・絶望",cat:"chr",folder:"探偵事務所",tags:["病院","ホラー"],hue:262,
      sections:[{label:"BASE PROMPT",text:"1boy, solo, full body, pale young man in hospital gown, bandaged head, face hidden in shadow, holding an IV stand, cold blue lighting, eerie atmosphere"},
                {label:"NEGATIVE",text:"lowres, bad anatomy, cheerful, bright colors, watermark"}]}),
    mk(4,{title:"背中合わせの二人",sub:"双子コンビ",cat:"duo",folder:"キュート",tags:["双子","背中合わせ"],hue:340,
@@ -522,15 +601,15 @@ function renderTags(){
 function renderGrid(){
   const list=visible();
   const cat=CATS[view.cat];
-  if(view.trash){$("#catKanji").textContent="屑";$("#catTitle").textContent="TRASH";$("#catSub").textContent="ゴミ箱（開くと戻せるよ）"}
-  else if(view.favOnly){$("#catKanji").textContent="★";$("#catTitle").textContent="FAVORITES";$("#catSub").textContent="お気に入り"}
+  if(view.trash){$("#catKanji").textContent="屑";$("#catTitle").textContent="ゴミ箱";$("#catSub").textContent="ゴミ箱（開くと戻せるよ）"}
+  else if(view.favOnly){$("#catKanji").textContent="★";$("#catTitle").textContent="お気に入り";$("#catSub").textContent="お気に入り"}
   else if(cat){$("#catKanji").textContent=cat.k;$("#catTitle").textContent=cat.en;$("#catSub").textContent=cat.jp}
-  else{$("#catKanji").textContent="全";$("#catTitle").textContent="ALL FILES";$("#catSub").textContent="すべての保管ファイル"}
+  else{$("#catKanji").textContent="全";$("#catTitle").textContent="すべての目録";$("#catSub").textContent="すべての保管ファイル"}
   $("#catCount").textContent=String(list.length).padStart(3,"0");
   $("#grid").innerHTML=list.length?list.map(e=>`
     <article class="card" data-id="${e.id}">
       <div class="chead"><span class="ttl">${esc(e.title)}</span><span class="chars">${totalChars(e)}</span></div>
-      <div class="art">${artHTML(e)}${isNew(e)&&!e.trash?'<div class="newburst">NEW!</div>':""}
+      <div class="art">${artHTML(e)}${isNew(e)&&!e.trash?'<div class="newburst">新着</div>':""}
         <button class="star ${e.fav?"on":""}" data-star="${e.id}" aria-label="お気に入り">★</button></div>
       <div class="cbody">
         <div class="name"><span class="cat">${CATS[e.cat].k}</span>${esc(e.sub||e.title)}${e.fav?" ★★★★★":""}</div>
@@ -570,43 +649,43 @@ function openDetail(id){
   $("#dNo").textContent=`No.${pad(e.no)} // ${e.cat.toUpperCase()}`;
   $("#dHeadTitle").textContent=e.title;
   $("#dPolaroid").innerHTML=`
-    ${isNew(e)?'<div class="burst">NEW!</div>':""}
-    ${e.fav?'<div class="stamp" style="top:16px;left:64px">APPROVED<small>PROMPT CHECKED</small></div>':""}
+    ${isNew(e)?'<div class="burst">新着</div>':""}
+    ${e.fav?'<div class="stamp" style="top:16px;left:64px">お気に入り<small>FAVORITE</small></div>':""}
     <div class="photo">${artHTML(e)}${decoHTML(e)}
       ${e.deco?.includes("chibi")?`<div class="chibi">${e.chibi?`<img src="${e.chibi}" alt="">`:`<div class="chiph">${esc((e.sub||e.title).slice(0,1))}</div>`}</div>`:""}
-      <div class="stamp round" style="right:14px;bottom:14px">TOP SECRET<br>CASE<br>${pad(e.no)}</div>
+      <div class="stamp round" style="right:14px;bottom:14px">ぱんだ文庫<br>所蔵<br>${pad(e.no)}</div>
     </div>
     <div class="catbadge"><div class="a">${c.en}</div><div class="b">${esc(e.sub||e.title)}</div></div>
     <div class="cap"><span class="lab">${c.lab}${e.cat==="chr"||e.cat==="duo"?" ♂♀":""}</span><span class="nm">${esc(e.sub||e.title)}</span></div>`;
   $("#dMemo").innerHTML=`<span class="lab">${c.lab}</span><span class="nm">${esc(e.sub||e.title)}</span>
     <p>${esc(e.memo||"メモはまだありません（編集で書けます）")}</p>`;
   $("#dEvidence").innerHTML=`
-    <div class="eh"><b>EVIDENCE</b><span class="mono">#${pad(e.no)}</span></div>
+    <div class="eh"><b>所蔵票</b><span class="mono">#${pad(e.no)}</span></div>
     <table>
-      <tr><td>TYPE</td><td>${c.k} ${c.en}</td></tr>
-      <tr><td>FILE</td><td>${esc(e.folder||"未分類")}</td></tr>
-      <tr><td>DATE</td><td class="mono">${fmtDate(e.created)}</td></tr>
-      <tr><td>USED</td><td class="mono">${e.used}</td></tr>
+      <tr><td>種類</td><td>${c.k} ${c.en}</td></tr>
+      <tr><td>棚</td><td>${esc(e.folder||"未分類")}</td></tr>
+      <tr><td>登録日</td><td class="mono">${fmtDate(e.created)}</td></tr>
+      <tr><td>使用</td><td class="mono">${e.used}</td></tr>
     </table>`;
   $("#dTags").innerHTML=e.tags.map(t=>`<span class="dtag">#${esc(t)}</span>`).join("");
   $("#dReceipt").innerHTML=`
     <div class="clip"><svg width="26" height="52" viewBox="0 0 26 52"><path d="M19 44V14a6 6 0 0 0-12 0v26a9 9 0 0 0 18 0V16" fill="none" stroke="#8b93a7" stroke-width="3.4" stroke-linecap="round"/></svg></div>
-    <h3>PROMPT VAULT</h3>
-    <div class="rsub">ぱんだ BRANCH ・ ARCHIVE STORE OPEN 24H ・ SELF CHECKOUT</div>
+    <h3>プロンプト目録</h3>
+    <div class="rsub">ぱんだ文庫 ・ 所蔵カード ・ いつでも開架</div>
     <div class="rmeta mono">
-      <div><span class="k">DATE</span><span class="dots"></span><span class="v">${fmtDate(e.created)}</span>
-           <span class="k">TIME</span><span class="dots"></span><span class="v">${fmtTime(e.created)}</span></div>
-      <div><span class="k">REG</span><span class="dots"></span><span class="v">${e.cat.toUpperCase()}-${e.no}</span>
-           <span class="k">CASHIER</span><span class="dots"></span><span class="v">ぱんだ</span></div>
-      <div><span class="k">RECEIPT</span><span class="dots"></span><span class="v">No.${pad(e.no)}</span></div>
+      <div><span class="k">登録日</span><span class="dots"></span><span class="v">${fmtDate(e.created)}</span>
+           <span class="k">時刻</span><span class="dots"></span><span class="v">${fmtTime(e.created)}</span></div>
+      <div><span class="k">番号</span><span class="dots"></span><span class="v">${e.cat.toUpperCase()}-${e.no}</span>
+           <span class="k">司書</span><span class="dots"></span><span class="v">ぱんだ</span></div>
+      <div><span class="k">目録番号</span><span class="dots"></span><span class="v">No.${pad(e.no)}</span></div>
     </div>
     <div class="rline"></div>
     <div class="rtitle">${esc(e.title)}</div>
     ${e.sub?`<div class="rname">${esc(e.sub)}</div>`:""}
     <div class="rcat">${c.k} ${c.jp} / ${c.en}${e.folder?" ・ "+esc(e.folder):""}</div>
     <div class="rdash"></div>
-    <div class="sec-head"><span>NO.</span><span>ITEM</span><span style="margin-left:auto">WT</span></div>
-    <div class="sec-head" style="margin-top:8px"><span>${e.sections.length} SECTIONS</span>
+    <div class="sec-head"><span>番号</span><span>項目</span><span style="margin-left:auto">文字数</span></div>
+    <div class="sec-head" style="margin-top:8px"><span>${e.sections.length} 項目</span>
       <button id="openAll">▾ ぜんぶ開く</button></div>
     ${e.sections.map((s,i)=>`
       <div class="section" data-sec="${i}">
@@ -619,7 +698,7 @@ function openDetail(id){
         </div>
         <div class="sbody mono">${esc(s.text)}</div>
       </div>`).join("")}
-    <div class="rfoot">✦ THANK YOU FOR KEEPING ✦</div>`;
+    <div class="rfoot">✦ ぱんだ文庫 ✦</div>`;
   $("#openAll").onclick=()=>{
     const secs=$$("#dReceipt .section"), allOpen=secs.every(s=>s.classList.contains("open"));
     secs.forEach(s=>s.classList.toggle("open",!allOpen));
@@ -790,7 +869,7 @@ $("#exportBtn").onclick=()=>{
     {type:"application/json"});
   const a=document.createElement("a");
   a.href=URL.createObjectURL(blob);
-  a.download=`prompt-vault-backup-${fmtDate(Date.now()).replaceAll("/","")}.json`;
+  a.download=`prompt-mokuroku-backup-${fmtDate(Date.now()).replaceAll("/","")}.json`;
   a.click();URL.revokeObjectURL(a.href);
   toast("バックアップを保存したよ")};
 $("#importBtn").onclick=()=>$("#importFile").click();
