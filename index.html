@@ -519,7 +519,16 @@ function seed(){
 }
 let entries;
 try{entries=JSON.parse(localStorage.getItem(KEY))}catch(e){entries=null}
-if(!Array.isArray(entries)||!entries.length){entries=seed();save()}
+if(!Array.isArray(entries)){entries=seed();save()}
+/* one-time cleanup: remove the original sample files (user request 2026-12-15) */
+const SAMPLE_TITLES=["チェックリボン × デニム","黒ジャケットの護衛","白髪の青年・日常","病室の影",
+  "背中合わせの二人","顔ドアップ・カットイン","雨の路地裏","パンクメイド"];
+if(!localStorage.getItem("pandaPromptVaultSamplesClearedV1")){
+  const before=entries.length;
+  entries=entries.filter(e=>!SAMPLE_TITLES.includes(e.title));
+  localStorage.setItem("pandaPromptVaultSamplesClearedV1","1");
+  if(entries.length!==before)save();
+}
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(entries))}
   catch(e){toast("保存容量がいっぱい。大きい画像を減らすか、バックアップして整理してね")}
