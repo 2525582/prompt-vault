@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RETRO FORENSIC ARCHIVE — PROMPT VAULT</title>
+<meta name="description" content="レトロな鑑識資料室みたいなプロンプト保管庫。キャラ・衣装・構図プロンプトを資料として保管して、項目ごとにコピーできる。">
+<style>
+:root{color-scheme:light;
+  --red:#E53935;--blue:#2457D6;--yellow:#FFD21C;--paper:#F3F0E8;--black:#171717;
+  --card:#FFFDF4;--muted:#6B675C}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{overflow-x:clip;max-width:100%}
+body{margin:0;color:var(--black);-webkit-text-size-adjust:100%;
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  background:
+    repeating-linear-gradient(90deg,rgba(23,23,23,.07) 0 1px,transparent 1px 34px),
+    repeating-linear-gradient(rgba(23,23,23,.05) 0 1px,transparent 1px 34px),
+    var(--paper)}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+input,select,textarea{font:inherit;color:inherit}
+img{max-width:100%}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.05em}
+.type{font-family:"Courier New",ui-monospace,monospace}
+.ic{display:inline-block;vertical-align:-4px;flex:0 0 auto}
+h1,h2,h3{margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 120px 118px}
+@media(max-width:820px){.wrap{padding:0 14px 118px}}
+
+/* masthead */
+.mast{background:var(--black);color:var(--paper);margin:0 -20px 0 -118px;padding:20px 24px 18px 118px;position:relative}
+@media(max-width:820px){.mast{margin:0 -14px;padding:18px 16px 16px}}
+.mast .kick{font-size:10.5px;letter-spacing:.42em;color:var(--yellow);font-weight:800}
+.mast h1{font-size:clamp(27px,5.4vw,46px);font-weight:900;letter-spacing:.045em;line-height:1.08;margin-top:6px}
+.mast h1 .r{color:var(--red)}.mast h1 .b{color:var(--blue)}.mast h1 .y{color:var(--yellow)}
+.mast .sub{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-size:11.5px;letter-spacing:.18em;color:var(--paper)}
+.mast .sub b{color:var(--yellow)}
+.mast .barcode{position:absolute;right:22px;top:20px;background:var(--paper);padding:6px 8px 3px;text-align:center}
+.mast .barcode .bars{height:34px;width:96px;background:repeating-linear-gradient(90deg,var(--black) 0 2px,transparent 2px 5px,var(--black) 5px 6px,transparent 6px 10px,var(--black) 10px 13px,transparent 13px 16px)}
+.mast .barcode small{font-size:8.5px;letter-spacing:.24em;color:var(--black);font-weight:800}
+@media(max-width:640px){.mast .barcode{display:none}}
+
+/* nav rail / bottom bar */
+.nav{position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:60;width:80px;
+  background:var(--card);border:2.5px solid var(--black);box-shadow:5px 5px 0 var(--black);
+  display:flex;flex-direction:column;padding:8px 6px;gap:4px}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px;font-size:8px;
+  font-weight:900;letter-spacing:.05em;white-space:nowrap;border:2px solid transparent}
+.nav button.on{background:var(--yellow);border-color:var(--black)}
+.nav button:active{transform:translate(1px,1px)}
+@media(max-width:820px){.nav{left:0;right:0;top:auto;bottom:0;transform:none;width:auto;flex-direction:row;
+  border-left:0;border-right:0;border-bottom:0;box-shadow:0 -4px 0 var(--black);
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  .nav button{flex:1}}
+
+/* generic */
+.view{display:none}.view.on{display:block;animation:paperIn .3s ease both}
+@keyframes paperIn{from{opacity:0;transform:translateY(14px) rotate(.4deg)}to{opacity:1;transform:none}}
+.sec-label{margin:28px 0 12px;display:flex;align-items:center;gap:12px}
+.sec-label .tag{background:var(--black);color:var(--paper);font-weight:900;letter-spacing:.22em;font-size:11px;padding:5px 12px}
+.sec-label .line{flex:1;border-top:2.5px solid var(--black)}
+.sec-label .jp{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.14em}
+.btn{display:inline-flex;align-items:center;gap:8px;border:2.5px solid var(--black);background:var(--card);
+  font-weight:900;padding:11px 20px;box-shadow:4px 4px 0 var(--black);font-size:14px;letter-spacing:.06em}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--black)}
+.btn.red{background:var(--red);color:#fff}.btn.blue{background:var(--blue);color:#fff}
+.btn.yellow{background:var(--yellow)}.btn.black{background:var(--black);color:var(--paper)}
+.chip{display:inline-block;border:2px solid var(--black);background:var(--card);font-size:11px;font-weight:900;
+  letter-spacing:.1em;padding:3px 10px}
+.paper-card{background:var(--card);border:2.5px solid var(--black);box-shadow:6px 6px 0 var(--black);position:relative}
+.tape{position:absolute;width:104px;height:26px;background:var(--yellow);border-left:2px dashed var(--black);
+  border-right:2px dashed var(--black);top:-13px;left:50%;transform:translateX(-50%) rotate(-2deg);z-index:3}
+.pin{position:absolute;width:18px;height:18px;border-radius:50%;background:var(--red);border:2.5px solid var(--black);z-index:4}
+.pin.blue{background:var(--blue)}.pin.yellow{background:var(--yellow)}
+.barcode-sm{height:30px;background:repeating-linear-gradient(90deg,var(--black) 0 2px,transparent 2px 5px,var(--black) 5px 7px,transparent 7px 11px,var(--black) 11px 12px,transparent 12px 16px)}
+.redact{display:inline-block;background:var(--black);color:var(--black);height:1em;vertical-align:-2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* HOME */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
+.stat{border:2.5px solid var(--black);box-shadow:6px 6px 0 var(--black);padding:16px 18px 13px;position:relative;overflow:hidden}
+.stat.blue{background:var(--blue);color:#fff}.stat.yellow{background:var(--yellow)}.stat.red{background:var(--red);color:#fff}
+.stat .num{font-size:clamp(34px,7vw,56px);font-weight:900;line-height:1}
+.stat .lab{font-size:10.5px;font-weight:900;letter-spacing:.26em;margin-top:7px}
+.stat .jp{font-size:11.5px;font-weight:800;opacity:.92}
+.stat .shape{position:absolute;right:-14px;bottom:-18px;opacity:.28}
+.home-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:26px;align-items:start}
+@media(max-width:900px){.home-grid{grid-template-columns:minmax(0,1fr)}}
+.newcase{width:100%;justify-content:center;font-size:17px;padding:17px;margin-top:18px;letter-spacing:.14em}
+.drawers{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+@media(max-width:560px){.drawers{grid-template-columns:repeat(2,1fr)}}
+.drawer{background:var(--card);border:2.5px solid var(--black);box-shadow:5px 5px 0 var(--black);
+  padding:14px 14px 12px;text-align:left;position:relative}
+.drawer:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--black)}
+.drawer .band{position:absolute;left:0;top:0;bottom:0;width:10px}
+.drawer .nm{font-weight:900;font-size:16px;margin-left:10px}
+.drawer .en{font-size:9.5px;letter-spacing:.26em;color:var(--muted);font-weight:900;margin:3px 0 0 10px}
+.drawer .handle{width:52px;height:9px;border:2.5px solid var(--black);border-top:0;margin:13px auto 2px;border-radius:0 0 8px 8px}
+.drawer .cnt{position:absolute;right:11px;top:11px;font-weight:900;font-size:19px}
+.recent{display:flex;gap:0;overflow-x:auto;padding:14px 4px 10px;scrollbar-width:none}
+.recent::-webkit-scrollbar{display:none}
+.rtab{flex:0 0 168px;background:var(--card);border:2.5px solid var(--black);box-shadow:5px 5px 0 var(--black);
+  margin-right:-14px;padding:12px 14px 11px;text-align:left;position:relative;transform:rotate(-1deg)}
+.rtab:nth-child(even){transform:rotate(1.2deg) translateY(5px)}
+.rtab:hover{z-index:3;transform:rotate(0) translateY(-4px)}
+.rtab .no{font-size:10px;font-weight:900;letter-spacing:.2em;color:var(--red)}
+.rtab .tt{font-weight:900;font-size:14.5px;line-height:1.4;margin:5px 0 8px;display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sticky{background:var(--yellow);border:2.5px solid var(--black);box-shadow:5px 5px 0 var(--black);
+  padding:16px 17px 14px;transform:rotate(-1.2deg);margin-bottom:16px}
+.sticky.blue-note{background:var(--blue);color:#fff;transform:rotate(1deg)}
+.sticky h3{font-size:12px;letter-spacing:.24em;font-weight:900;margin-bottom:8px}
+.sticky p{margin:0;font-size:13.5px;line-height:1.75;font-weight:700}
+.log{background:var(--card);border:2.5px solid var(--black);box-shadow:6px 6px 0 var(--black);padding:16px 18px}
+.log .row{display:flex;gap:12px;padding:7px 0;border-bottom:1.5px dashed var(--muted);font-size:12.5px;align-items:baseline}
+.log .row:last-child{border-bottom:0}
+.log .tm{color:var(--blue);font-weight:800;flex:0 0 auto}
+.log .empty-log{color:var(--muted);font-size:13px;line-height:1.8}
+</style>
+</head>
+<body>
+<nav class="nav" id="nav" aria-label="メインナビ"></nav>
+<div class="wrap">
+  <header class="mast">
+    <div class="kick">FORENSIC PROMPT REGISTRY — EST. 2026</div>
+    <h1>RETRO <span class="r">FORENSIC</span><br><span class="b">ARCHIVE</span> <span class="y">/</span> PROMPT VAULT</h1>
+    <div class="sub mono"><span>DEPT. <b>ぱんだ文庫</b></span><span id="mastDate"></span><span>ACCESS: <b>OWNER ONLY</b></span></div>
+    <div class="barcode"><div class="bars"></div><small>REGISTRY No.0001</small></div>
+  </header>
+  <main id="app"></main>
+  <footer style="margin-top:48px;text-align:center;color:var(--muted);font-size:12px;line-height:1.9">
+    保管したプロンプトと画像は、この端末のブラウザの中だけに保存されるよ。<br>
+    ときどき SETTINGS からバックアップ保存しておくのがおすすめ。
+  </footer>
+</div>
+
+<style>
+/* ARCHIVE */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.tab{border:2.5px solid var(--black);background:var(--card);font-weight:900;font-size:14px;
+  padding:10px 16px 8px;box-shadow:3px 3px 0 var(--black);border-radius:10px 14px 0 0}
+.tab .n{display:inline-grid;place-items:center;min-width:25px;height:25px;padding:0 6px;margin-left:8px;
+  background:var(--black);color:var(--paper);font-size:12px;border-radius:50%}
+.tab.on{background:var(--blue);color:#fff;transform:translateY(-3px)}
+.tab.on .n{background:var(--yellow);color:var(--black)}
+.cathead{display:flex;align-items:center;gap:16px;margin:22px 0 4px;flex-wrap:wrap}
+.cathead h2{font-size:clamp(28px,5vw,42px);font-weight:900;letter-spacing:.06em}
+.cathead .jp{color:var(--muted);font-size:12px;letter-spacing:.22em;font-weight:800}
+.count-badge{display:flex;border:2.5px solid var(--black);background:var(--card);box-shadow:4px 4px 0 var(--black);margin-left:auto}
+.count-badge .k{background:var(--black);color:var(--paper);display:grid;place-items:center;padding:6px 13px;
+  font-size:11px;font-weight:900;letter-spacing:.24em}
+.count-badge b{display:grid;place-items:center;padding:2px 15px;color:var(--red);font-size:25px}
+.searchrow{display:flex;gap:11px;flex-wrap:wrap;margin-top:16px}
+.search{flex:1;min-width:210px;display:flex;align-items:center;gap:10px;background:var(--card);
+  border:2.5px solid var(--black);box-shadow:4px 4px 0 var(--black);padding:0 15px}
+.search input{flex:1;border:0;background:transparent;padding:14px 0;outline:none;font-size:15px}
+.searchrow select{border:2.5px solid var(--black);background:var(--card);font-weight:900;padding:0 13px;
+  box-shadow:4px 4px 0 var(--black)}
+.shelf{display:flex;align-items:flex-end;gap:9px;overflow-x:auto;padding:18px 6px 0;scrollbar-width:none}
+.shelf::-webkit-scrollbar{display:none}
+.spine{flex:0 0 auto;border:2.5px solid var(--black);border-bottom:0;border-radius:6px 6px 0 0;position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:34px 4px 14px;overflow:hidden;
+  box-shadow:inset -5px 0 0 rgba(23,23,23,.22)}
+.spine:hover{transform:translateY(-7px)}
+.spine.on{transform:translateY(-11px);outline:3.5px solid var(--red);outline-offset:2px}
+.spine::before{content:"";position:absolute;left:0;right:0;top:0;height:23px}
+.spine.pat0::before{background:repeating-linear-gradient(45deg,var(--black) 0 8px,var(--paper) 8px 16px)}
+.spine.pat1::before{background:radial-gradient(circle at 8px 8px,var(--paper) 3.5px,transparent 4px);background-size:16px 16px;background-color:var(--black)}
+.spine.pat2::before{background:repeating-linear-gradient(90deg,var(--black) 0 2px,transparent 2px 5px,var(--black) 5px 6px,transparent 6px 11px,var(--black) 11px 14px,transparent 14px 18px),var(--paper)}
+.spine.pat3::before{background:repeating-conic-gradient(var(--black) 0 25%,var(--paper) 0 50%);background-size:14px 14px}
+.spine.pat4::before{background:var(--black)}
+.spine.pat4::after{content:"";position:absolute;top:7px;left:50%;transform:translateX(-50%);
+  width:11px;height:11px;background:var(--yellow);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.sp-no{font-size:19px;font-weight:900;writing-mode:vertical-rl;white-space:nowrap}
+.sp-name{writing-mode:vertical-rl;white-space:nowrap;font-weight:900;letter-spacing:.14em;line-height:1.25}
+.sp-sub{text-align:center;font-size:8px;letter-spacing:.22em;line-height:1.6;font-weight:800}
+.sp-count{font-size:13px;font-weight:900;border:2px solid currentColor;padding:1px 8px;background:rgba(23,23,23,.24);position:relative;z-index:2}
+.shelf-board{height:14px;background:var(--black);box-shadow:0 8px 0 rgba(23,23,23,.25)}
+.tagrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.tagchip{display:inline-flex;align-items:stretch}
+.tagchip .tcount{display:grid;place-items:center;border:2.5px solid var(--black);background:var(--card);
+  font-size:12px;font-weight:900;padding:5px 8px;margin-right:5px}
+.tagchip .tname{display:grid;place-items:center;border:2.5px solid var(--black);background:var(--card);
+  font-weight:900;font-size:13px;padding:6px 21px 6px 15px;
+  clip-path:polygon(0 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,0 100%,9px 50%)}
+.tagchip.on .tname{background:var(--blue);color:#fff}
+.tagchip.on .tcount{background:var(--red);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(222px,100%),1fr));gap:21px;margin-top:24px}
+@media(max-width:520px){.grid{grid-template-columns:repeat(auto-fill,minmax(min(158px,100%),1fr));gap:15px}}
+.card{background:var(--card);border:2.5px solid var(--black);box-shadow:6px 6px 0 var(--black);
+  display:flex;flex-direction:column;cursor:pointer;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-4px) rotate(-.4deg)}
+.card .band{height:13px;border-bottom:2.5px solid var(--black)}
+.card .chead{display:flex;align-items:center;gap:8px;padding:9px 12px 7px;font-size:12px;font-weight:900}
+.card .chead .no{color:var(--red);letter-spacing:.14em}
+.card .chead .chars{margin-left:auto;background:var(--yellow);border:2px solid var(--black);
+  font-size:11px;padding:1px 8px;font-weight:900}
+.card .art{position:relative;aspect-ratio:3/3.3;overflow:hidden;border-top:2px solid var(--black);border-bottom:2px solid var(--black)}
+.card .art img,.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.art .ph{position:absolute;inset:0;display:grid;place-items:center}
+.card .favbtn{position:absolute;top:9px;right:9px;width:38px;height:38px;border-radius:50%;z-index:2;
+  background:var(--card);border:2.5px solid var(--black);display:grid;place-items:center}
+.card .favbtn.on{background:var(--yellow)}
+.newstamp{position:absolute;top:10px;left:10px;z-index:2;width:58px;height:58px;border-radius:50%;
+  border:3.5px solid var(--red);color:var(--red);background:var(--card);display:grid;place-items:center;
+  font-weight:900;font-size:13px;transform:rotate(-12deg);letter-spacing:.05em}
+.card .cbody{padding:11px 13px 12px;display:flex;flex-direction:column;gap:7px;flex:1}
+.card .name{font-weight:900;font-size:15.5px;line-height:1.4}
+.card .preview{font-size:11.5px;color:var(--muted);line-height:1.55;display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+.card .meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:auto;font-weight:800}
+.card .copybtn{background:var(--black);color:var(--paper);font-weight:900;padding:12px;letter-spacing:.16em;
+  font-size:13px;display:flex;align-items:center;justify-content:center;gap:8px}
+.card .copybtn:active{background:var(--red)}
+.empty{grid-column:1/-1;text-align:center;padding:54px 16px;border:3px dashed var(--muted);
+  color:var(--muted);font-weight:800;line-height:2;background:var(--card)}
+
+/* CASE FILE */
+.overlay{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;background:var(--black);
+  width:100dvw;height:100dvh;overflow:hidden}
+.overlay.open{display:flex}
+.ov-head{display:flex;align-items:center;gap:14px;background:var(--black);color:var(--paper);
+  padding:13px 18px;font-size:14px}
+.ov-head .no{color:var(--yellow);font-weight:900;letter-spacing:.12em;flex:0 0 auto}
+.ov-head .t{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-head .x{margin-left:auto;width:42px;height:42px;border:2.5px solid var(--paper);display:grid;place-items:center;flex:0 0 auto}
+.ov-body{flex:1;overflow-y:auto;overflow-x:clip;
+  background:
+    repeating-linear-gradient(90deg,rgba(23,23,23,.08) 0 1px,transparent 1px 34px),
+    repeating-linear-gradient(rgba(23,23,23,.06) 0 1px,transparent 1px 34px),var(--paper)}
+.dossier{max-width:880px;margin:0 auto;padding:36px 20px 34px;width:100%;animation:paperIn .32s ease both}
+@media(max-width:640px){.dossier{padding:28px 14px 28px}}
+.case-plate{background:var(--black);color:var(--paper);border:2.5px solid var(--black);
+  box-shadow:7px 7px 0 var(--red);padding:16px 20px;position:relative}
+.case-plate .kick{font-size:10px;letter-spacing:.4em;color:var(--yellow);font-weight:900}
+.case-plate h2{font-size:clamp(23px,5vw,36px);font-weight:900;line-height:1.25;margin-top:5px;overflow-wrap:anywhere}
+.case-plate .sub{font-size:13.5px;font-weight:800;margin-top:5px}
+.photo-frame{background:var(--card);border:2.5px solid var(--black);box-shadow:8px 8px 0 var(--blue);
+  padding:16px;margin-top:30px;position:relative;transform:rotate(-.5deg)}
+.photo{position:relative;aspect-ratio:4/3.6;background:var(--paper);overflow:hidden;border:2px solid var(--black)}
+@media(max-width:640px){.photo{aspect-ratio:3/3.4}}
+.photo .catbadge{position:absolute;right:0;top:54%;z-index:5;box-shadow:-4px 4px 0 var(--black);max-width:78%}
+.catbadge .a{color:#fff;font-weight:900;font-size:11.5px;letter-spacing:.18em;padding:6px 14px}
+.catbadge .b{background:var(--black);color:var(--paper);font-weight:900;font-size:16px;padding:7px 14px;
+  max-width:min(260px,62vw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.photo .newstamp{width:76px;height:76px;font-size:16px;top:14px;left:14px}
+.favstamp{position:absolute;top:16px;left:104px;z-index:5;border:3.5px solid var(--blue);color:var(--blue);
+  background:var(--card);font-weight:900;letter-spacing:.1em;padding:5px 12px;transform:rotate(-8deg);
+  font-size:14px;text-align:center;line-height:1.3}
+.favstamp small{display:block;font-size:8.5px;letter-spacing:.22em}
+@media(max-width:640px){.favstamp{left:100px;font-size:12px}}
+.roundstamp{position:absolute;right:16px;bottom:16px;z-index:5;width:102px;height:102px;border-radius:50%;
+  border:3.5px solid var(--red);color:var(--red);background:var(--card);display:grid;place-items:center;
+  text-align:center;font-weight:900;font-size:11.5px;line-height:1.45;transform:rotate(11deg);padding:8px}
+.chibi{position:absolute;left:8px;bottom:10px;z-index:5;width:112px;height:112px}
+.chibi img{width:100%;height:100%;object-fit:contain}
+.chibi .chiph{width:100%;height:100%;border-radius:46% 54% 52% 48%/58% 58% 42% 42%;background:var(--card);
+  border:3px solid var(--black);display:grid;place-items:center;font-size:42px;font-weight:900;color:var(--red)}
+.deco{position:absolute;z-index:5;pointer-events:none}
+.deco.barcode{background:var(--card);border:2.5px solid var(--black);padding:7px 10px 4px;font-size:9px;
+  text-align:center;transform:rotate(-4deg);font-weight:800}
+.deco.textst{background:var(--yellow);border:2.5px solid var(--black);padding:7px 16px;font-size:15px;
+  font-weight:900;transform:rotate(-6deg);box-shadow:3px 3px 0 var(--black)}
+.photo-cap{display:flex;align-items:center;gap:11px;padding:14px 2px 2px}
+.photo-cap .lab{background:var(--red);color:#fff;font-size:11px;font-weight:900;letter-spacing:.16em;padding:4px 10px}
+.photo-cap .nm{font-size:20px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:30px;align-items:start}
+@media(max-width:700px){.info-grid{grid-template-columns:minmax(0,1fr)}}
+.reg-card{padding:20px 20px 16px}
+.reg-card h3,.memo-card h3{font-size:12px;letter-spacing:.3em;font-weight:900;margin-bottom:12px}
+.reg-card table{width:100%;border-collapse:collapse;font-size:13px}
+.reg-card td{padding:6px 0;border-bottom:1.5px dashed var(--muted);vertical-align:top}
+.reg-card td:first-child{color:var(--muted);font-weight:900;width:86px;letter-spacing:.12em;font-size:11.5px}
+.reg-foot{display:flex;align-items:flex-end;gap:16px;margin-top:14px}
+.reg-foot .barcode-sm{flex:1}
+.memo-card{background:var(--yellow);border:2.5px solid var(--black);box-shadow:6px 6px 0 var(--black);
+  padding:20px;transform:rotate(1deg);position:relative}
+.memo-card p{margin:0;font-size:14.5px;line-height:1.85;font-weight:700;white-space:pre-wrap}
+.hand{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif}
+.dtags{display:flex;flex-wrap:wrap;gap:11px;margin-top:26px}
+.dtag{position:relative;background:var(--card);border:2.5px solid var(--black);font-weight:900;font-size:13px;
+  padding:7px 15px 7px 26px;box-shadow:3px 3px 0 var(--black);max-width:100%;overflow-wrap:anywhere}
+.dtag::before{content:"";position:absolute;left:9px;top:50%;width:8px;height:8px;border-radius:50%;
+  border:2.5px solid var(--red);transform:translateY(-50%)}
+.prompt-file{margin-top:30px;padding:24px 22px 18px}
+.prompt-file .pf-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.prompt-file h3{font-size:clamp(19px,4.4vw,26px);font-weight:900;letter-spacing:.14em}
+.prompt-file .pf-sub{font-size:10.5px;letter-spacing:.24em;color:var(--muted);font-weight:900;margin-top:4px}
+.prompt-file .openall{margin-left:auto}
+.section{border-top:2.5px solid var(--black);margin-top:14px}
+.section .srow{display:flex;align-items:center;gap:11px;flex-wrap:wrap;padding:12px 0 4px}
+.section .sno{font-size:22px;font-weight:900;color:var(--blue)}
+.section .slab{font-weight:900;letter-spacing:.1em;font-size:14px;flex:1;text-align:left;line-height:1.4;
+  display:flex;align-items:center;gap:8px}
+.section .sx{color:var(--muted);font-size:12px;font-weight:800}
+.section .scopy{border:2.5px solid var(--black);background:var(--card);font-weight:900;font-size:12.5px;
+  padding:7px 14px;box-shadow:3px 3px 0 var(--black);display:inline-flex;gap:7px;align-items:center}
+.section .scopy.done{background:var(--black);color:var(--yellow)}
+.section .sbody{display:none;margin:10px 0 14px;background:var(--black);color:var(--paper);
+  padding:16px 17px;font-size:13px;line-height:1.8;word-break:break-all;white-space:pre-wrap;position:relative;overflow:hidden}
+.section.open .sbody{display:block}
+.section.open .sbody::after{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--blue);
+  animation:scan .55s ease both}
+@keyframes scan{from{top:0}to{top:calc(100% - 5px)}}
+.stickerbar{margin-top:26px;border:2.5px dashed var(--black);background:var(--card);padding:15px 16px}
+.stickerbar .sl{font-size:11px;letter-spacing:.3em;color:var(--red);font-weight:900;margin-bottom:11px}
+.stickerbar .row{display:flex;flex-wrap:wrap;gap:9px}
+.stkbtn{border:2.5px solid var(--black);background:var(--card);font-weight:900;font-size:13.5px;
+  padding:8px 16px;box-shadow:3px 3px 0 var(--black);display:inline-flex;gap:7px;align-items:center}
+.ov-actions{display:flex;flex-wrap:wrap;gap:10px;background:var(--card);border-top:3px solid var(--black);
+  padding:13px 16px calc(13px + env(safe-area-inset-bottom))}
+.ov-actions .danger{margin-left:auto;color:var(--red)}
+@media(max-width:560px){.ov-actions .btn{padding:11px 14px;font-size:13.5px}.ov-actions .danger{margin-left:0}}
+.stamp-pop{animation:stampPop .38s cubic-bezier(.2,2.2,.4,1) both}
+@keyframes stampPop{0%{transform:scale(2.1) rotate(-24deg);opacity:0}60%{transform:scale(.92) rotate(-10deg);opacity:1}100%{transform:scale(1) rotate(-12deg)}}
+
+/* MIX ROOM */
+.mix-stage{display:grid;grid-template-columns:minmax(0,1fr) 128px minmax(0,1fr);gap:18px;align-items:stretch;margin-top:8px}
+@media(max-width:760px){.mix-stage{grid-template-columns:minmax(0,1fr)}}
+.tray{padding:20px 18px 16px}
+.tray .tray-lab{display:inline-block;color:#fff;font-weight:900;letter-spacing:.22em;font-size:11px;padding:4px 12px}
+.tray select{width:100%;border:2.5px solid var(--black);background:var(--card);font-weight:800;
+  padding:12px;margin-top:14px;font-size:14px}
+.tray .tray-art{aspect-ratio:4/2.6;border:2.5px solid var(--black);margin-top:14px;position:relative;overflow:hidden;background:var(--paper)}
+.tray .tray-name{font-weight:900;font-size:16px;margin-top:12px;line-height:1.45}
+.tray .tray-meta{color:var(--muted);font-size:12px;font-weight:800;margin-top:4px}
+.mix-core{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px 6px}
+.mix-core .core-shape{animation:coreSpin 9s linear infinite}
+@keyframes coreSpin{to{transform:rotate(360deg)}}
+.mix-preview{margin-top:26px;padding:22px}
+.mix-preview .mp-body{background:var(--black);color:var(--paper);padding:17px;font-size:13px;line-height:1.85;
+  word-break:break-all;white-space:pre-wrap;margin-top:14px;max-height:340px;overflow-y:auto}
+
+/* SETTINGS */
+.set-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:20px;margin-top:8px}
+.set-card{padding:20px}
+.set-card h3{font-size:13px;letter-spacing:.26em;font-weight:900;margin-bottom:11px}
+.set-card p{font-size:13.5px;line-height:1.8;color:var(--muted);font-weight:700;margin:0 0 15px}
+.swatches{display:flex;gap:0;border:2.5px solid var(--black);margin-bottom:14px}
+.swatches div{flex:1;height:44px;display:grid;place-items:end center;font-size:8.5px;font-weight:900;padding-bottom:4px;letter-spacing:.08em}
+
+/* editor / modal */
+.modal{position:fixed;inset:0;z-index:90;display:none;background:rgba(23,23,23,.66);
+  overflow-y:auto;padding:22px 12px calc(22px + env(safe-area-inset-bottom))}
+.modal.open{display:block}
+.sheet{max-width:690px;margin:0 auto;background:var(--card);border:3px solid var(--black);
+  box-shadow:8px 8px 0 var(--black);padding:26px 23px;animation:paperIn .28s ease both}
+.sheet h3{font-size:23px;font-weight:900;letter-spacing:.06em}
+.sheet .hint{color:var(--muted);font-size:12.5px;line-height:1.75;margin:7px 0 8px;font-weight:700}
+.frow{margin:14px 0}
+.frow label{display:block;font-weight:900;font-size:13px;margin-bottom:7px;letter-spacing:.06em}
+.frow label .req{color:var(--red)}
+.frow input[type=text],.frow textarea,.frow select{width:100%;border:2.5px solid var(--black);
+  padding:12px 13px;background:#fff;font-size:15px;border-radius:0}
+.frow textarea{resize:vertical;line-height:1.65}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+@media(max-width:520px){.fgrid{grid-template-columns:1fr}}
+.imgpick{display:flex;gap:12px;align-items:center}
+.imgpick .thumb{width:76px;height:90px;border:2.5px dashed var(--muted);display:grid;place-items:center;
+  color:var(--muted);font-size:11px;font-weight:900;overflow:hidden;background:#fff;flex:0 0 auto;text-align:center}
+.imgpick .thumb img{width:100%;height:100%;object-fit:cover}
+.sec-edit{border:2.5px solid var(--black);padding:13px;margin:11px 0;background:#fff;box-shadow:4px 4px 0 var(--black)}
+.sec-edit .se-head{display:flex;gap:9px;margin-bottom:9px}
+.sec-edit .se-head input{flex:1;border:2.5px solid var(--black);padding:10px 12px;font-weight:900}
+.sec-edit textarea{width:100%;border:2.5px solid var(--black);padding:11px 12px;min-height:86px;line-height:1.65;font-size:13.5px}
+.minibtn{border:2.5px solid var(--black);background:var(--card);font-weight:900;padding:9px 15px;font-size:13px;
+  box-shadow:3px 3px 0 var(--black);display:inline-flex;gap:7px;align-items:center}
+.minibtn.del{color:var(--red)}
+.sheet-actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:22px}
+.toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-90px);z-index:130;background:var(--card);
+  color:var(--black);font-weight:900;padding:14px 22px;border:3px solid var(--black);box-shadow:6px 6px 0 var(--red);
+  transition:.3s;font-size:14px;max-width:92vw;text-align:center;letter-spacing:.04em}
+.toast.show{transform:translate(-50%,0)}
+</style>
+
+<div class="overlay" id="detailOv" role="dialog" aria-modal="true">
+  <div class="ov-head">
+    <span class="no mono" id="dNo">CASE No.0000</span>
+    <span class="t" id="dHeadTitle"></span>
+    <button class="x" id="dClose" aria-label="閉じる"></button>
+  </div>
+  <div class="ov-body" id="dBody"><div class="dossier" id="dDossier"></div></div>
+  <div class="ov-actions" id="dActions"></div>
+</div>
+
+<div class="modal" id="editModal">
+  <div class="sheet">
+    <h3 id="editTitle">新規登録</h3>
+    <div class="hint">名前とプロンプトを入れるだけでOK。画像はあとからでも付けられるよ。</div>
+    <div class="frow"><label>タイトル <span class="req">必須</span></label><input type="text" id="fTitle" placeholder="例：チェックリボン × デニム"></div>
+    <div class="frow"><label>サブタイトル（キャラ名など）</label><input type="text" id="fSub" placeholder="例：護衛の男"></div>
+    <div class="fgrid">
+      <div class="frow"><label>分類</label>
+        <select id="fCat">
+          <option value="chr">キャラ</option><option value="out">衣装</option>
+          <option value="duo">二人</option><option value="cmp">構図</option>
+          <option value="bg">背景</option><option value="etc">その他</option>
+        </select></div>
+      <div class="frow"><label>フォルダ</label><input type="text" id="fFolder" placeholder="例：カジュアル" list="folderList"><datalist id="folderList"></datalist></div>
+    </div>
+    <div class="frow"><label>タグ（読点かカンマで区切る）</label><input type="text" id="fTags" placeholder="例：ジーンズ、厚底ブーツ"></div>
+    <div class="frow"><label>メモ</label><textarea id="fMemo" rows="2" placeholder="使い方や注意点"></textarea></div>
+    <div class="fgrid">
+      <div class="frow"><label>メイン画像</label>
+        <div class="imgpick"><div class="thumb" id="thumbMain">画像なし</div>
+          <div><button class="minibtn" id="pickMain">画像を選ぶ</button>
+          <button class="minibtn del" id="clearMain">消す</button></div></div></div>
+      <div class="frow"><label>ちびキャラ画像</label>
+        <div class="imgpick"><div class="thumb" id="thumbChibi">画像なし</div>
+          <div><button class="minibtn" id="pickChibi">画像を選ぶ</button>
+          <button class="minibtn del" id="clearChibi">消す</button></div></div></div>
+    </div>
+    <input type="file" id="fileMain" accept="image/*" hidden>
+    <input type="file" id="fileChibi" accept="image/*" hidden>
+    <div class="frow"><label>プロンプトの中身（項目ごとに分けて保管できる）</label>
+      <div id="secEdits"></div>
+      <button class="minibtn" id="addSec">項目を追加</button>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn red" id="saveBtn">登録する</button>
+      <button class="btn" id="cancelEdit">やめる</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept="application/json" hidden>
+
+
+<style>
+/* tag border: draw with layered clip shapes so the outline never breaks */
+.tagchip .tname{border:0;background:transparent;position:relative;isolation:isolate;clip-path:none}
+.tagchip .tname::before,.tagchip .tname::after{content:"";position:absolute;
+  clip-path:polygon(0 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,0 100%,9px 50%)}
+.tagchip .tname::before{inset:0;background:var(--black);z-index:-2}
+.tagchip .tname::after{inset:2.5px;background:var(--card);z-index:-1}
+.tagchip.on .tname{background:transparent}
+.tagchip.on .tname::after{background:var(--blue)}
+</style>
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const RED="#E53935",BLUE="#2457D6",YELLOW="#FFD21C",PAPER="#F3F0E8",BLACK="#171717";
+/* geometric icon system: shapes only, no emoji, no icon fonts */
+function icon(name,size=22,color=BLACK){
+  const s=size,c=color;
+  const paths={
+    home:`<polygon points="12,2 22,11 19,11 19,22 5,22 5,11 2,11" fill="${c}"/><rect x="9.5" y="15" width="5" height="7" fill="${PAPER}"/>`,
+    archive:`<rect x="3" y="4" width="18" height="7" fill="${c}"/><rect x="3" y="13" width="18" height="8" fill="${c}"/><rect x="9" y="6.6" width="6" height="2" fill="${PAPER}"/><rect x="9" y="15.8" width="6" height="2" fill="${PAPER}"/>`,
+    star:`<polygon points="12,2 15,9 22.5,9.3 16.8,14 18.6,21.5 12,17.3 5.4,21.5 7.2,14 1.5,9.3 9,9" fill="${c}" stroke="${BLACK}" stroke-width="1.6"/>`,
+    history:`<circle cx="12" cy="12" r="9.5" fill="none" stroke="${c}" stroke-width="3.4"/><polygon points="12,12 12,5.5 16,12" fill="${c}"/>`,
+    mix:`<circle cx="9" cy="12" r="7" fill="${BLUE}"/><circle cx="15" cy="12" r="7" fill="${RED}"/><polygon points="12,8.5 15.5,15 8.5,15" fill="${YELLOW}" stroke="${BLACK}" stroke-width="1.4"/>`,
+    settings:`<polygon points="12,2 20.5,7 20.5,17 12,22 3.5,17 3.5,7" fill="${c}"/><circle cx="12" cy="12" r="3.6" fill="${PAPER}"/>`,
+    search:`<circle cx="10" cy="10" r="6.5" fill="none" stroke="${c}" stroke-width="3.6"/><rect x="14.5" y="15" width="8" height="3.8" transform="rotate(45 18.5 17)" fill="${c}"/>`,
+    plus:`<rect x="9.8" y="3" width="4.4" height="18" fill="${c}"/><rect x="3" y="9.8" width="18" height="4.4" fill="${c}"/>`,
+    copy:`<rect x="8" y="8" width="13" height="13" fill="${c}"/><rect x="3" y="3" width="13" height="13" fill="${PAPER}" stroke="${c}" stroke-width="3"/>`,
+    edit:`<polygon points="4,20 6.5,12.5 17,2 22,7 11.5,17.5" fill="${c}"/><polygon points="4,20 8.5,18.5 5.5,15.5" fill="${BLACK}"/>`,
+    dup:`<rect x="3" y="3" width="13" height="13" fill="none" stroke="${c}" stroke-width="3"/><rect x="9" y="9" width="12" height="12" fill="${c}"/>`,
+    close:`<rect x="4" y="10" width="16" height="4.2" transform="rotate(45 12 12)" fill="${c}"/><rect x="4" y="10" width="16" height="4.2" transform="rotate(-45 12 12)" fill="${c}"/>`,
+    trash:`<rect x="3" y="5" width="18" height="3.6" fill="${c}"/><polygon points="6,10 18,10 16.6,22 7.4,22" fill="${c}"/><rect x="9" y="2" width="6" height="3" fill="${c}"/>`,
+    random:`<polygon points="12,2 22,12 12,22 2,12" fill="${c}" stroke="${BLACK}" stroke-width="1.6"/><circle cx="12" cy="8" r="1.9" fill="${BLACK}"/><circle cx="8.5" cy="14.5" r="1.9" fill="${BLACK}"/><circle cx="15.5" cy="14.5" r="1.9" fill="${BLACK}"/>`,
+    save:`<rect x="3" y="3" width="18" height="18" fill="${c}"/><rect x="7" y="3" width="10" height="7" fill="${PAPER}"/><rect x="7" y="14" width="10" height="7" fill="${PAPER}"/>`,
+    tag:`<polygon points="3,3 14,3 21,10 12,21 3,12" fill="${c}"/><circle cx="8" cy="8" r="2.4" fill="${PAPER}"/>`,
+    back:`<polygon points="18,3 6,12 18,21" fill="${c}"/>`,
+    play:`<polygon points="6,3 20,12 6,21" fill="${c}"/>`,
+    heart:`<polygon points="12,21 3,11 3,5.5 7.5,2.5 12,6.5 16.5,2.5 21,5.5 21,11" fill="${c}" stroke="${BLACK}" stroke-width="1.6"/>`,
+    spark:`<polygon points="12,1 15,9 23,12 15,15 12,23 9,15 1,12 9,9" fill="${c}" stroke="${BLACK}" stroke-width="1.5"/>`,
+    circle:`<circle cx="12" cy="12" r="9" fill="${c}"/>`,
+    tri:`<polygon points="12,3 22,21 2,21" fill="${c}"/>`,
+    hex:`<polygon points="12,2 20.5,7 20.5,17 12,22 3.5,17 3.5,7" fill="${c}"/>`,
+    diamond:`<polygon points="12,2 22,12 12,22 2,12" fill="${c}"/>`,
+    square:`<rect x="4" y="4" width="16" height="16" fill="${c}"/>`
+  };
+  return `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${paths[name]||paths.square}</svg>`;
+}
+const CATS={chr:{en:"CHARACTER",jp:"キャラ",lab:"TARGET",color:BLUE,shape:"circle"},
+  out:{en:"OUTFIT",jp:"衣装",lab:"CASE",color:RED,shape:"tri"},
+  duo:{en:"DUO",jp:"二人",lab:"TARGET",color:YELLOW,shape:"diamond"},
+  cmp:{en:"COMPOSITION",jp:"構図",lab:"CASE",color:BLACK,shape:"square"},
+  bg:{en:"BACKGROUND",jp:"背景",lab:"CASE",color:BLUE,shape:"hex"},
+  etc:{en:"OTHER",jp:"その他",lab:"CASE",color:BLACK,shape:"diamond"}};
+const SPINE_COLORS=[RED,BLACK,BLUE,PAPER,YELLOW];
+const KEY="pandaPromptVaultV1", LOGKEY="pandaPromptVaultLogV1";
+function uid(){return "e"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function seed(){
+  const now=Date.now(),d=864e5;
+  const mk=(i,o)=>Object.assign({id:uid()+i,no:i+1,fav:false,used:0,trash:false,img:"",chibi:"",
+    memo:"",tags:[],deco:[],created:now-(8-i)*d,updated:now-(8-i)*d},o);
+  return [
+   mk(0,{title:"チェックリボン × デニム",sub:"カジュアル衣装セット",cat:"out",folder:"カジュアル",tags:["ジーンズ","厚底ブーツ","アクセサリー"],
+     sections:[{label:"BASE PROMPT",text:"1girl, solo, full body, red gingham off-shoulder crop top with ribbon, high-waist flare jeans, platform loafers, long wavy hair, standing, plain background"},
+               {label:"NEGATIVE",text:"lowres, bad anatomy, bad hands, extra fingers, cropped, watermark, text"}]}),
+   mk(1,{title:"黒ジャケットの護衛",sub:"護衛の男",cat:"chr",folder:"星屑異能協会",tags:["サングラス","ミリタリー"],fav:true,
+     sections:[{label:"BASE PROMPT",text:"1boy, solo, full body, tall muscular man, black sunglasses, brown bomber jacket, black shirt, camouflage cargo pants, combat boots, holding a large rifle, confident stance"},
+               {label:"CHARACTER 1",text:"short messy black hair, sharp jawline, scar on cheek, stern expression"},
+               {label:"NEGATIVE",text:"lowres, bad anatomy, deformed hands, extra limbs, blurry, watermark"}]}),
+   mk(2,{title:"白髪の青年・日常",sub:"白髪の青年",cat:"chr",folder:"探偵事務所",tags:["白髪","Tシャツ"],
+     sections:[{label:"BASE PROMPT",text:"1boy, solo, full body, young man with messy white hair, cat-print white t-shirt, navy shorts, barefoot, gentle closed-eye smile, hands in pockets"},
+               {label:"NEGATIVE",text:"lowres, bad anatomy, extra fingers, cropped feet, watermark"}]}),
+   mk(3,{title:"病室の影",sub:"白髪の青年・絶望",cat:"chr",folder:"探偵事務所",tags:["病院","ホラー"],
+     sections:[{label:"BASE PROMPT",text:"1boy, solo, full body, pale young man in hospital gown, bandaged head, face hidden in shadow, holding an IV stand, cold blue lighting, eerie atmosphere"},
+               {label:"NEGATIVE",text:"lowres, bad anatomy, cheerful, bright colors, watermark"}]}),
+   mk(4,{title:"背中合わせの二人",sub:"双子コンビ",cat:"duo",folder:"キュート",tags:["双子","背中合わせ"],
+     sections:[{label:"BASE PROMPT",text:"2girls, twins, back to back, matching outfits in pink and blue, holding hands behind their backs, looking at viewer"},
+               {label:"CHARACTER 1",text:"pink twin tails, red eyes, cheerful grin"},
+               {label:"CHARACTER 2",text:"blue long hair, blue eyes, calm expression"},
+               {label:"NEGATIVE",text:"lowres, bad anatomy, fused bodies, extra arms, watermark"}]}),
+   mk(5,{title:"顔ドアップ・カットイン",sub:"TRIGGER風カットイン",cat:"cmp",folder:"構図メモ",tags:["顔ドアップ","コラージュ"],fav:true,
+     sections:[{label:"BASE PROMPT",text:"extreme close-up of face, pop art collage, bold graphic text shapes, halftone dots, vivid flat colors, dynamic diagonal composition, sticker style"},
+               {label:"NEGATIVE",text:"realistic, muted colors, blurry, watermark"}]}),
+   mk(6,{title:"雨の路地裏",sub:"ネオン路地",cat:"bg",folder:"背景",tags:["雨","ネオン","夜"],
+     sections:[{label:"BASE PROMPT",text:"narrow rainy alley at night, neon signs reflecting on wet pavement, steam, cinematic lighting, no people, detailed background art"},
+               {label:"NEGATIVE",text:"people, characters, daytime, blurry, watermark"}]}),
+   mk(7,{title:"パンクメイド",sub:"棘とフリル",cat:"out",folder:"パンク",tags:["メイド","チェーン"],
+     sections:[{label:"BASE PROMPT",text:"1girl, solo, full body, black punk maid outfit, frilled apron, spiked choker, chain belt, torn fishnet stockings, platform boots, holding a tray"},
+               {label:"NEGATIVE",text:"lowres, bad anatomy, extra fingers, watermark, text"}]})
+  ];
+}
+let entries;
+try{entries=JSON.parse(localStorage.getItem(KEY))}catch(e){entries=null}
+if(!Array.isArray(entries)){entries=seed();save()}
+/* one-time cleanup: remove the original sample files (user request 2026-12-15) */
+const SAMPLE_TITLES=["チェックリボン × デニム","黒ジャケットの護衛","白髪の青年・日常","病室の影",
+  "背中合わせの二人","顔ドアップ・カットイン","雨の路地裏","パンクメイド"];
+if(!localStorage.getItem("pandaPromptVaultSamplesClearedV1")){
+  const before=entries.length;
+  entries=entries.filter(e=>!SAMPLE_TITLES.includes(e.title));
+  localStorage.setItem("pandaPromptVaultSamplesClearedV1","1");
+  if(entries.length!==before)save();
+}
+
+/* one-time preset library: outfit 50 + background 50 (user request 2026-12-15).
+   Runs once per browser; entries the user already has are kept, and presets
+   deleted afterwards do not come back. */
+const PRESET_NEG={out:"background, scenery, indoor, outdoor, extra clothes, mismatched shoes, deformed clothing, blurry fabric, low quality, watermark, text, logo",
+  bg:"people, person, character, face, hands, clothing, animals, deformed architecture, distorted furniture, blurry, low quality, watermark, text, logo"};
+const PRESET_IMG=new Set(["c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c18", "c19", "c20", "c21", "c22", "c23", "c24", "c25", "c26", "c27", "c28", "c29", "c30", "c31", "c32", "c33", "c34", "c35", "c36", "c37", "c38", "c39", "c40", "c41", "c42", "c43", "c44", "c45", "c46", "c47", "c48", "c49", "c50"]);
+const PRESET100=[["out","カジュアル","C01 白パーカー×ワイドデニム","定番の休日コーデ",["パーカー","デニム","スニーカー"],"oversized white cotton hoodie, kangaroo pocket, light blue wide-leg denim jeans, white low-top sneakers, small black crossbody bag, relaxed silhouette, plain solid colors"],["out","カジュアル","C02 ボーダーT×カーゴショーツ","夏の爽やかカジュアル",["ボーダー","夏","サンダル"],"navy and white horizontal striped short-sleeve T-shirt, beige knee-length cargo shorts, brown leather sandals, woven straw tote bag, cotton fabric, casual summer outfit"],["out","カジュアル","C03 チェックシャツ×チノパン","秋らしい重ね着",["チェック","秋","重ね着"],"red and black plaid flannel shirt worn open, plain white crew-neck T-shirt underneath, khaki straight chino pants, brown suede desert boots, canvas backpack"],["out","カジュアル","C04 黒タートル×グレーワイドパンツ","大人っぽいシンプルコーデ",["タートルネック","ワイドパンツ","ローファー"],"fitted black ribbed turtleneck sweater, charcoal gray high-waisted wide-leg trousers, black leather loafers, silver wristwatch, minimal accessories, clean silhouette"],["out","カジュアル","C05 デニムジャケット×花柄スカート","春の定番ミックス",["デニムジャケット","花柄","春"],"light blue cropped denim jacket, white camisole top, navy midi skirt with small white floral print, white canvas sneakers, small round shoulder bag"],["out","ストリート","C06 グラフィックT×バギージーンズ","王道ストリート",["グラフィックT","バギー","キャップ"],"oversized black graphic T-shirt with abstract white print, baggy faded blue jeans, chunky white sneakers, black baseball cap, silver chain necklace, loose silhouette"],["out","ストリート","C07 ユーティリティベスト×カーゴパンツ","ポケット多めの実用系",["ベスト","カーゴパンツ","バケットハット"],"olive green utility vest with multiple pockets, black long-sleeve T-shirt, dark gray wide cargo pants, black hiking sneakers, black bucket hat, nylon fabric"],["out","ストリート","C08 スケータースタイル","フランネル腰巻きがポイント",["スケーター","腰巻き","ビーニー"],"plain white oversized T-shirt, loose black skate pants, red plaid flannel shirt tied around waist, black and white skate shoes, black beanie, canvas belt"],["out","ストリート","C09 Y2Kカジュアル","2000年代っぽい組み合わせ",["Y2K","クロップド","厚底"],"pink cropped baby T-shirt, low-rise light blue baggy cargo jeans, white platform sneakers, small silver shoulder bag, colorful beaded bracelet, denim and cotton fabrics"],["out","ストリート","C10 ブラックテックウェア","機能性重視の黒コーデ",["テックウェア","黒","機能的"],"black hooded technical jacket with zipper pockets, black tapered cargo pants with adjustable straps, black trail running shoes, waterproof nylon fabric, matte finish, futuristic but practical streetwear"],["out","ガーリー","C11 レースブラウス×ピンクスカート","甘い王道ガーリー",["レース","ピンク","リボン"],"white lace blouse with puff sleeves and ribbon collar, pastel pink high-waisted flared midi skirt, white Mary Jane shoes, small pearl earrings, cream handbag"],["out","ガーリー","C12 水色リボンワンピース","爽やかで可愛い一着",["ワンピース","水色","リボン"],"light blue knee-length dress with white collar, large white ribbon at the waist, puff sleeves, white ankle socks, light brown Mary Jane shoes, cotton fabric"],["out","ガーリー","C13 花柄キャミワンピ×カーディガン","夏のデートコーデ",["花柄","キャミワンピ","夏"],"white floral camisole midi dress with small pink flowers, cropped cream knit cardigan, beige strappy sandals, woven basket bag, soft chiffon fabric"],["out","ガーリー","C14 チェックプリーツ×白ニット","制服風ではない私服ガーリー",["プリーツスカート","チェック","ニット"],"fluffy white cropped knit sweater, red and beige plaid pleated mini skirt, white knee-high socks, brown loafers, small red ribbon hair accessory"],["out","ガーリー","C15 サスペンダースカート","レトロ可愛い組み合わせ",["サスペンダー","コーデュロイ","レトロ"],"cream blouse with frilled collar and long sleeves, brown corduroy suspender skirt, brown ankle boots, small vintage-style leather satchel, warm autumn colors"],["out","フェミニン","C16 サテンブラウス×マーメイドスカート","上品で女性らしい",["サテン","マーメイドスカート","パンプス"],"ivory satin blouse with draped neckline, dusty rose mermaid midi skirt, nude pointed-toe pumps, gold hoop earrings, small beige clutch bag"],["out","フェミニン","C17 ニットワンピース×ロングブーツ","冬のフェミニンコーデ",["ニットワンピース","ロングブーツ","冬"],"camel ribbed knit midi dress with long sleeves and fitted waist, dark brown knee-high leather boots, thin brown belt, gold pendant necklace"],["out","フェミニン","C18 トレンチ風ワンピース","きれいめ春コーデ",["トレンチ","シャツワンピース","春"],"beige trench-style shirt dress with waist belt, double-breasted buttons, rolled sleeves, brown heeled ankle boots, structured tan handbag"],["out","フェミニン","C19 シフォンロングワンピース","揺れる素材が主役",["シフォン","ロングワンピース","ラベンダー"],"soft lavender chiffon maxi dress with flowing layered skirt, sheer long sleeves, silver strappy heels, small silver clutch, delicate floral embroidery near the hem"],["out","韓国系","C20 クロップドカーディガン×デニム","韓国カジュアル定番",["カーディガン","デニム","パステル"],"pastel yellow cropped knit cardigan, white ribbed tank top, high-waisted straight blue jeans, white sneakers, small white shoulder bag, clean minimal styling"],["out","韓国系","C21 ブレザー×プリーツミニ","きれいめ韓国コーデ",["ブレザー","プリーツスカート","ローファー"],"oversized beige blazer, white cropped T-shirt, black pleated mini skirt, white crew socks, black loafers, black mini shoulder bag"],["out","韓国系","C22 パステルニット×Aラインスカート","柔らかい色合わせ",["パステル","ニット","Aライン"],"mint green oversized knit sweater, cream A-line midi skirt, white ballet flats, pearl hair clip, small quilted white handbag"],["out","韓国系","C23 スウェットベスト重ね着","レイヤードが主役",["レイヤード","ベスト","シャツ"],"white oversized button-up shirt, gray sleeveless sweatshirt vest, black wide-leg trousers, white chunky sneakers, black baseball cap, relaxed Korean street style"],["out","モード","C24 黒ロングコート","シンプルで強いシルエット",["ロングコート","黒","チェルシーブーツ"],"long black wool coat with sharp lapels, black turtleneck sweater, black wide-leg tailored trousers, black leather Chelsea boots, silver ring accessories"],["out","モード","C25 白シャツ×レザーパンツ","白黒のコントラスト",["白シャツ","レザーパンツ","白黒"],"oversized white cotton shirt with rolled sleeves, black faux leather straight pants, black pointed-toe ankle boots, wide black belt with silver buckle"],["out","モード","C26 アシンメトリーニット","形で見せるモード系",["アシンメトリー","ニット","ロングスカート"],"charcoal gray asymmetric knit top with one long sleeve, black pleated maxi skirt, black platform loafers, silver geometric earrings, matte fabrics"],["out","モード","C27 グレーチェックセットアップ","都会的なスーツコーデ",["セットアップ","チェック","スーツ"],"gray plaid oversized blazer, matching gray plaid wide-leg trousers, plain black fitted T-shirt, black leather loafers, black structured tote bag"],["out","ナチュラル","C28 リネンシャツ×ワイドパンツ","自然素材の夏コーデ",["リネン","夏","サンダル"],"natural beige linen shirt with rolled sleeves, off-white wide-leg linen pants, brown leather sandals, woven straw tote bag, relaxed breathable silhouette"],["out","ナチュラル","C29 ベージュニット×コットンスカート","優しいナチュラル系",["ベージュ","ニット","コットン"],"soft beige loose knit sweater, cream cotton gathered midi skirt, brown flat shoes, small wooden bead necklace, canvas shoulder bag"],["out","ナチュラル","C30 白T×ベージュチノ","一番使いやすい基本形",["白T","チノパン","シンプル"],"plain white crew-neck cotton T-shirt, beige straight chino pants, white minimal sneakers, brown leather belt, navy canvas tote bag"],["out","ナチュラル","C31 生成りワンピース×麦わら帽子","田舎の夏みたいな雰囲気",["ワンピース","麦わら帽子","夏"],"off-white cotton maxi dress with short puff sleeves, square neckline, straw sun hat with brown ribbon, brown leather sandals, woven basket bag"],["out","スポーティー","C32 トラックジャケットセット","ジャージ上下コーデ",["ジャージ","トラックジャケット","スポーツ"],"navy track jacket with white side stripes, matching navy track pants, white running shoes, black sports cap, zip-up front, athletic polyester fabric"],["out","スポーティー","C33 テニスウェア","白基調の爽やかスポーツ",["テニス","白","プリーツスカート"],"white sleeveless tennis top with navy trim, white pleated tennis skirt, white tennis shoes, white visor cap, small navy wristband"],["out","スポーティー","C34 ヨガ・ジムウェア","動きやすいフィットネス服",["ヨガ","ジム","レギンス"],"sage green zip-up athletic hoodie, black high-waisted leggings, gray training shoes, black gym duffel bag, stretchy matte fabric"],["out","スポーティー","C35 ランニングウェア","軽いウィンドブレーカー中心",["ランニング","ウィンドブレーカー","スポーツ"],"bright blue lightweight windbreaker jacket, black running shorts over black compression leggings, neon-accent running shoes, reflective stripes, sporty silhouette"],["out","学生服","C36 紺ブレザー制服","リボン付きの定番",["制服","ブレザー","リボン"],"navy school blazer with gold buttons, white button-up shirt, red ribbon tie, navy and red plaid pleated skirt, navy knee-high socks, brown loafers, school bag"],["out","学生服","C37 夏セーラー服","白と紺の夏制服",["制服","セーラー服","夏"],"white sailor school uniform top with navy collar and red neckerchief, navy pleated skirt, white ankle socks, black loafers, navy school bag"],["out","学生服","C38 ニットベスト制服","シャツとスラックスの組み合わせ",["制服","ニットベスト","ネクタイ"],"white school shirt, gray V-neck knit vest, navy striped necktie, gray straight school trousers, black leather shoes, black school backpack"],["out","学生服","C39 カーディガン制服","冬のゆるい制服コーデ",["制服","カーディガン","冬"],"cream oversized school cardigan, white shirt, light blue ribbon tie, gray plaid pleated skirt, white loose socks, brown loafers"],["out","オフィス","C40 白ブラウス×黒タイトスカート","きちんと感のある定番",["ブラウス","タイトスカート","パンプス"],"white button-up blouse with soft collar, black knee-length pencil skirt, black pointed-toe pumps, small black handbag, pearl stud earrings"],["out","オフィス","C41 ネイビースーツ","フォーマル寄りの仕事服",["スーツ","ネイビー","ネクタイ"],"navy tailored suit jacket, white dress shirt, navy straight suit trousers, black leather dress shoes, dark blue necktie, structured black briefcase"],["out","オフィス","C42 ベージュジャケット×ワイドパンツ","柔らかいオフィスコーデ",["ジャケット","ワイドパンツ","ベージュ"],"light beige single-button blazer, ivory knit top, cream wide-leg trousers, beige loafers, brown leather tote bag, minimal gold jewelry"],["out","オフィス","C43 ストライプシャツ×黒スラックス","清潔感のある仕事服",["ストライプシャツ","スラックス","オフィス"],"light blue and white vertical striped shirt, black tapered slacks, black belt, black leather loafers, silver wristwatch, sleeves neatly rolled to the elbows"],["out","フォーマル","C44 黒ロングドレス","大人のフォーマルドレス",["ドレス","黒","イブニング"],"elegant black floor-length evening dress, fitted bodice, flowing chiffon skirt, thin shoulder straps, black strappy heels, silver clutch bag, diamond-style earrings"],["out","フォーマル","C45 赤カクテルドレス","パーティー向けの華やかさ",["ドレス","赤","パーティー"],"deep red knee-length cocktail dress, sweetheart neckline, fitted waist, flared satin skirt, gold strappy heels, small gold clutch bag"],["out","フォーマル","C46 黒タキシード","正装の基本形",["タキシード","正装","蝶ネクタイ"],"black tuxedo jacket with satin lapels, white dress shirt, black bow tie, black tailored trousers, black patent leather dress shoes, white pocket square"],["out","フォーマル","C47 シャンパンゴールドドレス","光沢のあるパーティードレス",["ドレス","ゴールド","サテン"],"champagne gold satin midi dress, draped cowl neckline, thigh-high side slit, gold heeled sandals, pearl earrings, small ivory clutch bag"],["out","和服・季節","C48 桜柄の浴衣","夏祭りの定番",["浴衣","桜","夏祭り"],"white cotton yukata with pink cherry blossom pattern, deep pink obi sash tied in a large bow, wooden geta sandals, small drawstring kinchaku bag, traditional Japanese summer clothing"],["out","和服・季節","C49 訪問着","上品な和装",["着物","訪問着","和装"],"pale blue formal kimono with delicate white floral patterns, gold and silver obi sash, white tabi socks, formal zori sandals, small embroidered handbag"],["out","和服・季節","C50 冬ダウンコートコーデ","防寒重視の冬服",["ダウンコート","冬","マフラー"],"long black padded down coat with hood, red knit scarf, black knit gloves, dark blue skinny jeans, brown winter boots with fur trim, warm winter outfit"],["bg","家の中","B01 朝の寝室","日差しが入る日常の部屋",["寝室","朝","室内"],"cozy bedroom in the morning, unmade bed with white bedding, wooden desk and chair, bookshelf, houseplant by the window, soft sunlight through sheer curtains, warm natural colors, no people"],["bg","家の中","B02 夜のリビング","ランプ明かりのくつろぎ空間",["リビング","夜","室内"],"comfortable living room at night, gray fabric sofa, wooden coffee table, television on a low cabinet, floor lamp with warm light, rug and cushions, dark blue evening window, no people"],["bg","家の中","B03 明るいキッチン","朝食前の清潔な台所",["キッチン","朝","室内"],"bright modern kitchen, white cabinets, wooden countertop, stainless steel sink, refrigerator, small dining table with two chairs, morning sunlight, potted herbs on the windowsill, no people"],["bg","家の中","B04 和室","畳と障子の静かな部屋",["和室","畳","日本"],"traditional Japanese tatami room, low wooden table, floor cushions, tokonoma alcove with hanging scroll, shoji screens, soft afternoon light, garden visible through open sliding doors, no people"],["bg","家の中","B05 雨の日のベランダ","洗濯物と雨音の日常",["ベランダ","雨","日常"],"small apartment balcony on a rainy day, laundry hanging under the roof, potted plants, wet railing, gray city view in the background, soft diffused light, no people"],["bg","カフェ・飲食店","B06 おしゃれカフェ","木と白の明るい店内",["カフェ","昼","店内"],"stylish cafe interior, wooden tables and chairs, white walls, pendant lights, counter with espresso machine, large windows, green plants, warm afternoon sunlight, no people"],["bg","カフェ・飲食店","B07 レトロ喫茶店","昭和っぽい落ち着いた空間",["喫茶店","レトロ","店内"],"retro Japanese kissaten coffee shop, dark wood furniture, red velvet chairs, stained glass lamps, old menu board, brick walls, warm dim lighting, nostalgic atmosphere, no people"],["bg","カフェ・飲食店","B08 ファミリーレストラン","日常的な明るい店内",["レストラン","店内","日常"],"family restaurant interior, booth seats with green cushions, light wood tables, drink bar counter, large windows, bright ceiling lights, clean casual atmosphere, no people"],["bg","カフェ・飲食店","B09 パン屋","焼きたてパンが並ぶ店",["パン屋","朝","店内"],"small bakery interior, wooden shelves filled with bread and pastries, glass display counter, chalkboard menu, warm morning light, cream and brown color palette, no people"],["bg","カフェ・飲食店","B10 ラーメン屋","カウンター中心の店内",["ラーメン屋","夜","店内"],"small ramen restaurant interior, long wooden counter with round stools, steam rising from the kitchen, red paper lanterns, menu tickets on the wall, warm evening lighting, no people"],["bg","学校","B11 放課後の教室","夕日の入る教室",["教室","放課後","夕日"],"empty school classroom after school, rows of desks and chairs, green blackboard, large windows, orange sunset light, curtains moving slightly, school bags on desks, no people"],["bg","学校","B12 学校の図書室","静かな本棚の空間",["図書室","学校","本棚"],"school library interior, tall wooden bookshelves, long reading tables, green desk lamps, large windows with soft daylight, quiet calm atmosphere, no people"],["bg","学校","B13 体育館","広い屋内スポーツ空間",["体育館","学校","屋内"],"school gymnasium interior, polished wooden floor with court lines, basketball hoops, folded bleachers, high windows, bright daylight, spacious empty hall, no people"],["bg","学校","B14 学校の廊下","窓とロッカーが並ぶ",["廊下","学校","夕方"],"school hallway, rows of lockers, classroom doors, bulletin board with notices, large windows on one side, afternoon sunlight and long shadows, no people"],["bg","学校","B15 理科室","実験台と器具の部屋",["理科室","学校","実験"],"school science laboratory, black experiment tables, sinks and faucets, glass flasks and microscopes on shelves, periodic table poster, cool fluorescent lighting, no people"],["bg","街・買い物","B16 商店街","昼の活気ある通り",["商店街","昼","街"],"Japanese shopping street in daytime, small local shops with colorful awnings, bicycles parked along the street, vending machines, clear blue sky, bright sunlight, no people"],["bg","街・買い物","B17 夜の繁華街","ネオンと濡れた路面",["繁華街","夜","ネオン"],"busy city entertainment district at night, neon signs, illuminated shop windows, wet pavement reflecting colorful lights, tall buildings, light rain, cinematic atmosphere, no people"],["bg","街・買い物","B18 住宅街の夕方","家々と電柱の日常風景",["住宅街","夕方","日常"],"quiet Japanese residential street at sunset, detached houses, utility poles and wires, parked bicycles, orange sky, long shadows, peaceful neighborhood atmosphere, no people"],["bg","街・買い物","B19 コンビニ前","夜の明るいコンビニ",["コンビニ","夜","街"],"convenience store exterior at night, bright glass windows, automatic doors, bicycle parking, vending machine beside the entrance, dark street, strong white fluorescent light, no people"],["bg","街・買い物","B20 ショッピングモール","吹き抜けのある商業施設",["ショッピングモール","屋内","買い物"],"modern shopping mall interior, multi-level atrium, glass railings, escalators, clothing store windows, bright ceiling lights, polished floors, no people"],["bg","自然","B21 春の公園","桜とベンチのある公園",["公園","桜","春"],"spring park with cherry blossom trees, wooden benches, paved walking path, green lawn, falling pink petals, clear blue sky, soft morning light, no people"],["bg","自然","B22 夏の海辺","砂浜と青い海",["海","夏","砂浜"],"sandy beach in summer, turquoise ocean, gentle waves, beach umbrellas, distant lighthouse, white clouds, bright midday sunlight, no people"],["bg","自然","B23 花畑","色とりどりの花の丘",["花畑","春","丘"],"wide flower field on a gentle hill, rows of colorful tulips, windmill in the distance, blue sky with white clouds, bright spring sunlight, no people"],["bg","自然","B24 川沿いの土手","草原と橋のある風景",["川","土手","夕方"],"grassy riverbank in late afternoon, calm wide river, steel bridge in the distance, bicycle path, golden sunset light, peaceful rural atmosphere, no people"],["bg","自然","B25 森の小道","木漏れ日の森林",["森","小道","朝"],"forest path surrounded by tall green trees, sunlight filtering through leaves, moss-covered stones, small wooden signpost, fresh morning atmosphere, no people"],["bg","駅・乗り物","B26 駅のホーム","電車待ちの日常",["駅","ホーム","朝"],"Japanese train station platform, yellow tactile paving, benches, vending machine, station signs, overhead wires, clear morning sky, empty platform, no people"],["bg","駅・乗り物","B27 電車の車内","空席の並ぶ車両",["電車","車内","昼"],"empty Japanese train interior, rows of blue fabric seats, hanging straps, advertisements above windows, sunlight streaming through windows, clean bright atmosphere, no people"],["bg","駅・乗り物","B28 バス停","雨上がりのバス停",["バス停","雨上がり","街"],"bus stop on a quiet street after rain, glass shelter, bench, route sign, wet pavement, puddles reflecting the sky, soft cloudy light, no people"],["bg","駅・乗り物","B29 空港ターミナル","大きな窓と出発ロビー",["空港","昼","旅行"],"modern airport terminal interior, huge glass windows, rows of seats, departure boards, polished floor, airplanes visible outside, bright daylight, no people"],["bg","駅・乗り物","B30 地下鉄の駅","タイルと蛍光灯の地下空間",["地下鉄","駅","屋内"],"underground subway station, tiled walls, platform screen doors, benches, route maps, fluorescent lighting, clean urban atmosphere, empty platform, no people"],["bg","ホテル・旅館","B31 ホテルの客室","高層階の夜景付き",["ホテル","夜景","客室"],"luxury hotel room at night, large bed with white linens, bedside lamps, desk and armchair, floor-to-ceiling window with city night view, warm elegant lighting, no people"],["bg","ホテル・旅館","B32 旅館の和室","温泉旅館の落ち着いた部屋",["旅館","和室","夕方"],"Japanese ryokan room, tatami floor, futon bedding, low table with tea set, shoji windows, small private garden outside, soft evening light, no people"],["bg","ホテル・旅館","B33 露天風呂","湯気と岩の温泉",["温泉","露天風呂","朝"],"outdoor Japanese onsen hot spring, natural rock bath, rising steam, bamboo fence, maple trees, soft morning mist, tranquil atmosphere, no people"],["bg","ホテル・旅館","B34 ホテルのロビー","大理石とシャンデリア",["ホテル","ロビー","夜"],"grand hotel lobby, marble floor, large chandelier, elegant sofas, reception desk, tall pillars, warm golden lighting, luxurious atmosphere, no people"],["bg","公共施設","B35 オフィス","デスクが並ぶ仕事場",["オフィス","昼","仕事"],"modern office interior, rows of desks with computers, office chairs, whiteboards, large windows with city view, bright daytime lighting, clean professional atmosphere, no people"],["bg","公共施設","B36 病院の待合室","白く清潔な空間",["病院","待合室","屋内"],"hospital waiting room, rows of blue chairs, reception counter, wall clock, large windows, white walls, soft fluorescent lighting, clean calm atmosphere, no people"],["bg","公共施設","B37 公立図書館","高い本棚と閲覧席",["図書館","本棚","夕方"],"public library interior, tall bookshelves, long wooden reading tables, desk lamps, large arched windows, warm afternoon light, quiet atmosphere, no people"],["bg","公共施設","B38 美術館","白壁と絵画の展示室",["美術館","絵画","屋内"],"art museum gallery, white walls with framed paintings, wooden bench in the center, skylight ceiling, polished floor, soft even lighting, no people"],["bg","公共施設","B39 郵便局","カウンターのある日常施設",["郵便局","日常","屋内"],"small Japanese post office interior, service counters, red post box near the entrance, waiting chairs, posters on the wall, bright fluorescent lighting, no people"],["bg","街並み","B40 田舎の田園風景","田んぼと山の風景",["田舎","田んぼ","夏"],"Japanese countryside landscape, green rice fields, narrow farm road, traditional houses, mountains in the distance, blue summer sky with white clouds, no people"],["bg","街並み","B41 京都の古い町並み","木造家屋が並ぶ通り",["京都","町並み","夕方"],"old Kyoto street, traditional wooden machiya houses, stone-paved road, paper lanterns, tiled roofs, soft evening light, historic atmosphere, no people"],["bg","街並み","B42 沖縄の街並み","白い建物と青空",["沖縄","夏","街並み"],"Okinawan street in summer, white concrete houses with red tile roofs, hibiscus flowers, stone walls, bright blue sky, strong sunlight, tropical atmosphere, no people"],["bg","街並み","B43 パリのカフェ通り","石造りの建物とテラス席",["パリ","カフェ","海外"],"Parisian street with outdoor cafe tables, stone buildings with balconies, striped awnings, cobblestone road, warm afternoon light, romantic European atmosphere, no people"],["bg","街並み","B44 ニューヨークの街角","高層ビルと黄色いタクシー",["ニューヨーク","街角","海外"],"New York City street corner, tall brick and glass buildings, yellow taxis, traffic lights, crosswalks, steam rising from a manhole, late afternoon light, no people"],["bg","街並み","B45 ロンドンの住宅街","レンガ造りの家並み",["ロンドン","住宅街","海外"],"London residential street, red brick townhouses, black iron fences, red telephone box, overcast sky, wet pavement, calm British atmosphere, no people"],["bg","日常・季節","B46 スーパーマーケット","商品棚が並ぶ店内",["スーパー","店内","日常"],"supermarket interior, aisles of colorful packaged food, fresh vegetable section, refrigerated shelves, bright ceiling lights, clean polished floor, no people"],["bg","日常・季節","B47 本屋","新刊棚のある書店",["本屋","店内","本棚"],"bookstore interior, wooden shelves filled with books, display table with new releases, reading corner with armchairs, warm lighting, cozy atmosphere, no people"],["bg","日常・季節","B48 コインランドリー","洗濯機が並ぶ夜の店",["コインランドリー","夜","日常"],"coin laundry interior at night, rows of white washing machines and dryers, plastic chairs, bright fluorescent lights, large glass windows showing dark street, no people"],["bg","日常・季節","B49 屋上","夕焼けとフェンスのある屋上",["屋上","夕焼け","学校"],"school rooftop at sunset, chain-link fence, water tank, concrete floor, orange and purple sky, city skyline in the distance, nostalgic atmosphere, no people"],["bg","日常・季節","B50 夏祭りの屋台通り","提灯と屋台の夜",["夏祭り","屋台","夜"],"Japanese summer festival street at night, rows of food stalls, red paper lanterns, string lights, shrine gate in the distance, warm festive lighting, no people"]];
+if(!localStorage.getItem("pandaPromptVaultPreset100V1")){
+  const have=new Set(entries.map(e=>e.id));
+  let nextNo=entries.reduce((m,e)=>Math.max(m,e.no||0),0)+1;
+  const presetNow=Date.now();
+  PRESET100.forEach((p,i)=>{
+    if(p[0]==="bg")return; /* background presets removed for now (user request 2026-12-15) */
+    const id="preset-"+p[2].slice(0,3).toLowerCase();
+    if(have.has(id))return;
+    entries.push({id,no:nextNo++,title:p[2],sub:p[3],cat:p[0],folder:p[1],tags:p[4],
+      fav:false,used:0,trash:false,img:PRESET_IMG.has(id.slice(7))?"images/preset/"+id.slice(7)+".jpg":"",chibi:"",memo:"",deco:[],
+      created:presetNow-i*60000,updated:presetNow-i*60000,
+      sections:[{label:"BASE PROMPT",text:p[5]},{label:"NEGATIVE",text:PRESET_NEG[p[0]]}]});
+  });
+  save();
+  localStorage.setItem("pandaPromptVaultPreset100V1","1");
+}
+/* one-time backfill: attach hosted outfit images to preset entries that
+   were already added before the images existed. Never overwrites an image
+   the user set themselves. */
+if(!localStorage.getItem("pandaPromptVaultPresetImgV3")){
+  let changed=false;
+  entries.forEach(e=>{
+    const code=String(e.id||"").replace(/^preset-/,"");
+    if(PRESET_IMG.has(code)&&!e.img){e.img="images/preset/"+code+".jpg";changed=true}
+  });
+  if(changed)save();
+  localStorage.setItem("pandaPromptVaultPresetImgV3","1");
+}
+/* one-time removal: delete the 50 preset background entries (B01-B50),
+   keeping outfits and anything the user created themselves.
+   User request 2026-12-15; prompt text stays in PRESET100 so they can
+   be restored later if asked. */
+if(!localStorage.getItem("pandaPromptVaultBgRemovedV1")){
+  const before=entries.length;
+  entries=entries.filter(e=>!/^preset-b\d\d$/.test(String(e.id||"")));
+  if(entries.length!==before)save();
+  localStorage.setItem("pandaPromptVaultBgRemovedV1","1");
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(entries))}
+  catch(e){toast("保存容量がいっぱい。大きい画像を減らすか、バックアップして整理してね")}
+}
+let logEntries=[];
+try{logEntries=JSON.parse(localStorage.getItem(LOGKEY))||[]}catch(e){logEntries=[]}
+function addLog(msg){
+  logEntries.unshift({t:Date.now(),msg});
+  logEntries=logEntries.slice(0,30);
+  try{localStorage.setItem(LOGKEY,JSON.stringify(logEntries))}catch(e){}
+}
+let view={screen:"home",cat:"all",folder:"",tag:"",q:"",sort:"new",favOnly:false,trash:false};
+let currentId=null,editingId=null,editImg="",editChibi="";
+let mixA="",mixB="";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(4,"0");
+const fmtDate=t=>{const d=new Date(t);return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getDate()).padStart(2,"0")}`};
+const fmtTime=t=>{const d=new Date(t);return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
+const isNew=e=>Date.now()-e.created<7*864e5;
+const totalChars=e=>e.sections.reduce((a,s)=>a+s.text.length,0);
+const alive=()=>entries.filter(e=>!e.trash);
+let toastTimer;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
+async function copyText(text,msg){
+  try{await navigator.clipboard.writeText(text)}
+  catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+    ta.select();document.execCommand("copy");ta.remove()}
+  toast(msg||"コピーしたよ");
+}
+function artHTML(e,big){
+  if(e.img)return `<img src="${e.img}" alt="">`;
+  const c=CATS[e.cat];
+  return `<div class="ph" style="background:${c.color}">${icon(c.shape,big?150:96,c.color===YELLOW?BLACK:PAPER)}</div>`;
+}
+function barcodeHTML(seedStr,height){
+  let bars="",x=0;
+  let n=[...String(seedStr)].reduce((a,ch)=>((a*31)+ch.charCodeAt(0))>>>0,13);
+  while(x<98){n=(Math.imul(n,1103515245)+12345)>>>0;const w=1+((n>>8)%3);
+    bars+=`<rect x="${x}" y="0" width="${w}" height="30" fill="${BLACK}"/>`;x+=w+1+((n>>16)%3)}
+  return `<svg width="100%" height="${height||30}" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">${bars}</svg>`;
+}
+function fingerprintSVG(size){
+  let arcs="";
+  for(let i=0;i<6;i++){const r=6+i*5;
+    arcs+=`<path d="M ${40-r} 52 A ${r} ${r*1.18} 0 1 1 ${40+r} 52" fill="none" stroke="${BLACK}" stroke-width="2.2"/>`}
+  return `<svg width="${size||64}" height="${(size||64)*1.05}" viewBox="0 0 80 84" aria-hidden="true">${arcs}</svg>`;
+}
+
+/* nav */
+const NAV=[["home","HOME","home",BLUE],["archive","ARCHIVE","archive",BLACK],
+  ["fav","FAVORITES","star",YELLOW],["mix","MIX","mix",RED],["settings","SETTINGS","settings",BLACK]];
+function renderNav(){
+  $("#nav").innerHTML=NAV.map(([k,label,ic,col])=>
+    `<button data-nav="${k}" class="${(view.screen===k||(k==="fav"&&view.screen==="archive"&&view.favOnly))?"on":""}">${icon(ic,25,col)}${label}</button>`).join("");
+  $$("#nav [data-nav]").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.nav;
+    if(k==="fav"){view.screen="archive";view.favOnly=true;view.trash=false}
+    else{view.screen=k;if(k==="archive"){view.favOnly=false;view.trash=false}}
+    render();window.scrollTo({top:0})});
+}
+function secLabel(en,jp){
+  return `<div class="sec-label"><span class="tag mono">${en}</span><span class="jp">${jp}</span><span class="line"></span></div>`;
+}
+</script>
+
+<script>
+/* HOME */
+function renderHome(){
+  const a=alive();
+  const favs=a.filter(e=>e.fav).length;
+  const used=a.reduce((s,e)=>s+e.used,0);
+  const recent=[...a].sort((x,y)=>y.created-x.created).slice(0,8);
+  const unused=a.filter(e=>e.used===0).length;
+  return `
+  <div class="stats">
+    <div class="stat blue"><div class="num mono">${String(a.length).padStart(3,"0")}</div>
+      <div class="lab mono">TOTAL FILES</div><div class="jp">保管中の資料</div>
+      <div class="shape">${icon("circle",110,PAPER)}</div></div>
+    <div class="stat yellow"><div class="num mono">${String(favs).padStart(3,"0")}</div>
+      <div class="lab mono">FAVORITES</div><div class="jp">お気に入り</div>
+      <div class="shape">${icon("star",110,BLACK)}</div></div>
+    <div class="stat red"><div class="num mono">${String(used).padStart(3,"0")}</div>
+      <div class="lab mono">TOTAL USED</div><div class="jp">コピーした回数</div>
+      <div class="shape">${icon("tri",110,PAPER)}</div></div>
+  </div>
+  <button class="btn red newcase" id="homeNew">${icon("plus",22,"#fff")} FILE NEW CASE ／ 新規登録</button>
+  <div class="home-grid">
+    <div>
+      ${secLabel("CATEGORY DRAWERS","分類ドロワー")}
+      <div class="drawers">
+        ${Object.entries(CATS).map(([k,c])=>`
+          <button class="drawer" data-drawer="${k}">
+            <span class="band" style="background:${c.color}"></span>
+            <span class="cnt mono">${a.filter(e=>e.cat===k).length}</span>
+            <div style="margin-left:10px">${icon(c.shape,26,c.color===YELLOW?BLACK:c.color)}</div>
+            <div class="nm">${c.jp}</div><div class="en mono">${c.en}</div>
+            <div class="handle"></div>
+          </button>`).join("")}
+      </div>
+      ${secLabel("RECENT FILES","最近追加された資料")}
+      <div class="recent">
+        ${recent.length?recent.map(e=>`
+          <button class="rtab" data-open="${e.id}">
+            <div class="no mono">CASE No.${pad(e.no)}</div>
+            <div class="tt">${esc(e.title)}</div>
+            <span class="chip" style="background:${CATS[e.cat].color};color:${CATS[e.cat].color===YELLOW?BLACK:"#fff"}">${CATS[e.cat].en}</span>
+            <div class="mono" style="font-size:10.5px;color:var(--muted);margin-top:8px;font-weight:800">${fmtDate(e.created)}</div>
+          </button>`).join(""):`<div class="empty" style="flex:1">まだ資料がないよ。FILE NEW CASEから登録してね。</div>`}
+      </div>
+    </div>
+    <div>
+      ${secLabel("NOTICE","通知")}
+      <div class="sticky"><h3 class="mono">NOTICE — 01</h3>
+        <p class="hand">資料はこの端末の中だけに保管中。SETTINGSからときどきバックアップ保存しておくと安心。</p></div>
+      ${unused?`<div class="sticky blue-note"><h3 class="mono">NOTICE — 02</h3>
+        <p class="hand">まだ一度もコピーしてない資料が ${unused} 件あるよ。ARCHIVEで見直してみて。</p></div>`:""}
+      ${secLabel("INVESTIGATION LOG","調査ログ")}
+      <div class="log type">
+        ${logEntries.length?logEntries.slice(0,9).map(l=>`
+          <div class="row"><span class="tm mono">${fmtDate(l.t).slice(5)} ${fmtTime(l.t)}</span><span>${esc(l.msg)}</span></div>`).join("")
+          :`<div class="empty-log">ログはまだ空っぽ。登録やコピーをすると、ここに記録が残るよ。</div>`}
+      </div>
+    </div>
+  </div>`;
+}
+function bindHome(){
+  const nb=$("#homeNew");if(nb)nb.onclick=()=>openEditor(null);
+  $$("[data-drawer]").forEach(b=>b.onclick=()=>{
+    view.screen="archive";view.cat=b.dataset.drawer;view.favOnly=false;view.trash=false;render();window.scrollTo({top:0})});
+  $$("[data-open]").forEach(b=>b.onclick=()=>openDetail(b.dataset.open));
+}
+
+/* ARCHIVE */
+function visible(){
+  let list=entries.filter(e=>view.trash?e.trash:!e.trash);
+  if(view.favOnly)list=list.filter(e=>e.fav);
+  if(view.cat!=="all")list=list.filter(e=>e.cat===view.cat);
+  if(view.folder)list=list.filter(e=>e.folder===view.folder);
+  if(view.tag)list=list.filter(e=>e.tags.includes(view.tag));
+  if(view.q){const q=view.q.toLowerCase();
+    list=list.filter(e=>[e.title,e.sub,e.folder,e.memo,...e.tags,...e.sections.map(s=>s.label+" "+s.text)]
+      .join(" ").toLowerCase().includes(q))}
+  const by={new:(a,b)=>b.created-a.created,old:(a,b)=>a.created-b.created,
+    used:(a,b)=>b.used-a.used,name:(a,b)=>a.title.localeCompare(b.title,"ja")};
+  return list.sort(by[view.sort]);
+}
+function renderArchive(){
+  const a=alive(),list=visible(),cat=CATS[view.cat];
+  const title=view.trash?"TRASH":view.favOnly?"FAVORITES":cat?cat.en:"ALL FILES";
+  const jp=view.trash?"ゴミ箱（開くと戻せるよ）":view.favOnly?"お気に入り":cat?cat.jp:"すべての資料";
+  const folders={};
+  a.forEach(e=>{if(e.folder)folders[e.folder]=(folders[e.folder]||0)+1});
+  const fnames=Object.keys(folders).sort((x,y)=>folders[y]-folders[x]);
+  const tags={};
+  a.forEach(e=>e.tags.forEach(t=>tags[t]=(tags[t]||0)+1));
+  const tnames=Object.keys(tags).sort((x,y)=>tags[y]-tags[x]).slice(0,18);
+  return `
+  <div class="tabs">
+    ${[["all","すべて",a.length],...Object.entries(CATS).map(([k,c])=>[k,c.jp,a.filter(e=>e.cat===k).length])]
+      .map(([k,label,n])=>`<button class="tab ${view.cat===k&&!view.trash&&!view.favOnly?"on":""}" data-cat="${k}">${label}<span class="n mono">${n}</span></button>`).join("")}
+  </div>
+  <div class="cathead"><h2>${title}</h2><div class="jp">${jp}</div>
+    <div class="count-badge"><span class="k">所蔵</span><b class="mono">${String(list.length).padStart(3,"0")}</b></div></div>
+  <div class="searchrow">
+    <label class="search">${icon("search",21)}<input id="search" type="search" placeholder="名前・タグ・中身で検索" value="${esc(view.q)}"></label>
+    <select id="sortSel" aria-label="並び替え">
+      ${[["new","新しい順"],["old","古い順"],["used","よく使う順"],["name","名前順"]]
+        .map(([v,l])=>`<option value="${v}" ${view.sort===v?"selected":""}>${l}</option>`).join("")}
+    </select>
+    <button class="btn red" id="archNew">${icon("plus",18,"#fff")} 新規登録</button>
+  </div>
+  ${secLabel("BOOKSHELF","フォルダの本棚")}
+  <div class="shelf" id="shelf">
+    ${fnames.length?fnames.map((f,i)=>{
+      const col=SPINE_COLORS[i%SPINE_COLORS.length];
+      const fs0=f.length>7?12:f.length>5?14:16;
+      const h=Math.max(198,124+f.length*(fs0+5))+((i*11)%24);
+      const w=58+((i*13)%3)*7;
+      const light=[PAPER,YELLOW].includes(col);
+      return `<button class="spine pat${i%5} ${view.folder===f?"on":""}" data-folder="${esc(f)}"
+        style="height:${h}px;width:${w}px;background:${col};color:${light?BLACK:PAPER}">
+        <span class="sp-no mono">${String(i+1).padStart(3,"0")}</span>
+        <span class="sp-name" style="font-size:${fs0}px">${esc(f)}</span>
+        <span class="sp-sub mono">PANDA<br>BUNKO</span>
+        <span class="sp-count mono">${String(folders[f]).padStart(2,"0")}</span></button>`;
+    }).join(""):`<div style="color:var(--muted);font-size:13px;padding:14px 4px;font-weight:800">フォルダはまだないよ。編集でフォルダ名を入れると本棚に並ぶよ。</div>`}
+  </div>
+  <div class="shelf-board"></div>
+  <div class="tagrow">
+    ${tnames.map(t=>`<button class="tagchip ${view.tag===t?"on":""}" data-tag="${esc(t)}">
+      <span class="tcount mono">${String(tags[t]).padStart(2,"0")}</span><span class="tname">${esc(t)}</span></button>`).join("")}
+  </div>
+  <main class="grid" id="grid">${gridHTML(list)}</main>`;
+}
+function gridHTML(list){
+  if(!list.length)return `<div class="empty">ここにはまだ資料がないよ。<br>「新規登録」から最初の1件を入れてみて。</div>`;
+  return list.map(e=>{const c=CATS[e.cat];return `
+    <article class="card" data-id="${e.id}">
+      <div class="band" style="background:${c.color}"></div>
+      <div class="chead"><span class="no mono">No.${pad(e.no)}</span><span>${c.en}</span>
+        <span class="chars mono">${totalChars(e)}</span></div>
+      <div class="art">${artHTML(e)}${isNew(e)&&!e.trash?'<div class="newstamp">NEW!</div>':""}
+        <button class="favbtn ${e.fav?"on":""}" data-star="${e.id}" aria-label="お気に入り">${icon("star",21,e.fav?YELLOW:PAPER)}</button></div>
+      <div class="cbody">
+        <div class="name">${esc(e.sub||e.title)}</div>
+        <div class="preview mono">${esc(e.sections.map(s=>s.text).join(" / "))}</div>
+        <div class="meta mono"><span>${fmtDate(e.created)}</span><span>USED ${e.used}</span></div>
+      </div>
+      <button class="copybtn" data-copy="${e.id}">${icon("copy",17,PAPER)} COPY</button>
+    </article>`}).join("");
+}
+function bindArchive(){
+  $$("[data-cat]").forEach(b=>b.onclick=()=>{view.cat=b.dataset.cat;view.trash=false;view.favOnly=false;render()});
+  const nb=$("#archNew");if(nb)nb.onclick=()=>openEditor(null);
+  const si=$("#search");
+  if(si)si.oninput=ev=>{view.q=ev.target.value.trim();
+    const g=$("#grid");if(g){g.innerHTML=gridHTML(visible());bindCards()}};
+  const ss=$("#sortSel");if(ss)ss.onchange=ev=>{view.sort=ev.target.value;render()};
+  $$("[data-folder]").forEach(b=>b.onclick=()=>{
+    view.folder=view.folder===b.dataset.folder?"":b.dataset.folder;view.trash=false;render()});
+  $$("[data-tag]").forEach(b=>b.onclick=()=>{
+    view.tag=view.tag===b.dataset.tag?"":b.dataset.tag;view.trash=false;render()});
+  bindCards();
+}
+function bindCards(){
+  $$("#grid .card").forEach(card=>card.onclick=ev=>{
+    if(ev.target.closest("[data-star],[data-copy]"))return;openDetail(card.dataset.id)});
+  $$("#grid [data-star]").forEach(b=>b.onclick=()=>{
+    const e=entries.find(x=>x.id===b.dataset.star);e.fav=!e.fav;save();
+    if(e.fav){b.classList.add("stamp-pop");addLog(`FAVORITE: ${e.title}`)}
+    setTimeout(render,240)});
+  $$("#grid [data-copy]").forEach(b=>b.onclick=()=>{
+    const e=entries.find(x=>x.id===b.dataset.copy);e.used++;save();
+    addLog(`COPY ALL: ${e.title}`);
+    copyText(e.sections.map(s=>s.text).join("\n\n"),`「${e.title}」をまとめてコピーしたよ`);render()});
+}
+</script>
+
+<script>
+/* CASE FILE */
+function decoHTML(e){
+  return (e.deco||[]).map(d=>{
+    if(d==="heart")return `<div class="deco" style="right:8%;top:14%">${icon("heart",62,RED)}</div>`;
+    if(d==="spark")return `<div class="deco" style="left:6%;top:8%">${icon("spark",48,YELLOW)}</div>
+      <div class="deco" style="right:15%;top:36%">${icon("spark",30,BLUE)}</div>`;
+    if(d==="barcode")return `<div class="deco barcode" style="right:6%;bottom:16%">${barcodeHTML(e.id,30)}EAN PROMPT STICKER<br>No.${pad(e.no)}</div>`;
+    if(d.startsWith("text:"))return `<div class="deco textst" style="left:6%;top:12%">${esc(d.slice(5))}</div>`;
+    return "";
+  }).join("");
+}
+function openDetail(id){
+  const e=entries.find(x=>x.id===id);if(!e)return;
+  currentId=id;
+  const c=CATS[e.cat];
+  $("#dNo").textContent=`CASE No.${pad(e.no)}`;
+  $("#dHeadTitle").textContent=e.title;
+  $("#dDossier").innerHTML=`
+    <div class="case-plate">
+      <div class="kick mono">${c.lab} FILE — ${c.en} ／ ${c.jp}</div>
+      <h2>${esc(e.title)}</h2>
+      ${e.sub?`<div class="sub">${esc(e.sub)}</div>`:""}
+    </div>
+    <div class="photo-frame">
+      <div class="tape"></div>
+      <div class="pin" style="top:10px;left:12px"></div>
+      <div class="pin blue" style="top:10px;right:12px"></div>
+      <div class="photo">${artHTML(e,true)}${decoHTML(e)}
+        ${isNew(e)?'<div class="newstamp">NEW!</div>':""}
+        ${e.fav?'<div class="favstamp">APPROVED<small>PROMPT CHECKED</small></div>':""}
+        ${(e.deco||[]).includes("chibi")?`<div class="chibi">${e.chibi?`<img src="${e.chibi}" alt="">`:`<div class="chiph">${esc((e.sub||e.title).slice(0,1))}</div>`}</div>`:""}
+        <div class="catbadge"><div class="a" style="background:${c.color};color:${c.color===YELLOW?BLACK:"#fff"}">${c.en}</div>
+          <div class="b">${esc(e.sub||e.title)}</div></div>
+        <div class="roundstamp">PANDA BUNKO<br>CASE<br>${pad(e.no)}</div>
+      </div>
+      <div class="photo-cap"><span class="lab">${c.lab}</span><span class="nm">${esc(e.sub||e.title)}</span></div>
+    </div>
+    <div class="info-grid">
+      <div class="paper-card reg-card">
+        <div class="pin yellow" style="top:-9px;left:16px"></div>
+        <h3 class="mono">REGISTRATION — 登録票</h3>
+        <table>
+          <tr><td>TYPE</td><td><b>${c.en}</b>（${c.jp}）</td></tr>
+          <tr><td>FILE</td><td>${esc(e.folder||"未分類")}</td></tr>
+          <tr><td>DATE</td><td class="mono">${fmtDate(e.created)} ${fmtTime(e.created)}</td></tr>
+          <tr><td>USED</td><td class="mono">${e.used}</td></tr>
+          <tr><td>CHARS</td><td class="mono">${totalChars(e)}</td></tr>
+        </table>
+        <div class="reg-foot">${fingerprintSVG(58)}
+          <div style="flex:1">${barcodeHTML(e.id+e.no,34)}
+            <div class="mono" style="font-size:9px;letter-spacing:.24em;font-weight:800;margin-top:3px">EVIDENCE No.${pad(e.no)}</div></div>
+        </div>
+      </div>
+      <div class="memo-card">
+        <div class="tape" style="width:84px"></div>
+        <h3 class="mono">MEMO — 手書きメモ</h3>
+        <p class="hand">${esc(e.memo||"メモはまだありません（編集で書けます）")}</p>
+        <div style="margin-top:14px"><span class="redact" style="width:38%"></span>
+          <span class="redact" style="width:22%;margin-left:6px"></span></div>
+      </div>
+    </div>
+    ${e.tags.length?`<div class="dtags">${e.tags.map(t=>`<span class="dtag">#${esc(t)}</span>`).join("")}</div>`:""}
+    <div class="paper-card prompt-file">
+      <div class="tape"></div>
+      <div class="pf-head">
+        <div><h3>PROMPT FILE</h3>
+          <div class="pf-sub mono">PANDA BUNKO ARCHIVE — ${e.sections.length} SECTIONS</div></div>
+        <button class="minibtn openall" id="openAll">${icon("play",15)} ぜんぶ開く</button>
+      </div>
+      ${e.sections.map((s,i)=>`
+        <div class="section">
+          <div class="srow">
+            <span class="sno mono">${String(i+1).padStart(2,"0")}</span>
+            <button class="slab" data-toggle="${i}">${icon("play",14,RED)} ${esc(s.label)}</button>
+            <span class="sx mono">×${s.text.length}</span>
+            <button class="scopy" data-scopy="${i}">${icon("copy",15)} コピー</button>
+          </div>
+          <div class="sbody mono">${esc(s.text)}</div>
+        </div>`).join("")}
+    </div>
+    <div class="stickerbar">
+      <div class="sl mono">STICKERS — 飾りつけ</div>
+      <div class="row">
+        <button class="stkbtn" id="stkChibi">${icon("plus",15,RED)} ちびキャラ</button>
+        <button class="stkbtn" id="stkDeco">${icon("spark",16,BLUE)} デコ</button>
+        <button class="stkbtn" id="stkText">${icon("tag",16)} テキスト</button>
+        <button class="stkbtn" id="stkClear">${icon("close",14,RED)} 全部はがす</button>
+      </div>
+    </div>`;
+  $("#openAll").onclick=()=>{
+    const secs=$$("#dDossier .section"),allOpen=secs.every(s=>s.classList.contains("open"));
+    secs.forEach(s=>s.classList.toggle("open",!allOpen));
+    $("#openAll").innerHTML=allOpen?`${icon("play",15)} ぜんぶ開く`:`${icon("close",14)} ぜんぶ閉じる`};
+  $$("#dDossier [data-toggle]").forEach(b=>b.onclick=()=>
+    b.closest(".section").classList.toggle("open"));
+  $$("#dDossier [data-scopy]").forEach(b=>b.onclick=()=>{
+    const s=e.sections[+b.dataset.scopy];e.used++;save();
+    addLog(`COPY: ${e.title} / ${s.label}`);
+    copyText(s.text,`「${s.label}」をコピーしたよ`);
+    b.innerHTML="コピー済み";b.classList.add("done","stamp-pop");
+    setTimeout(()=>{b.innerHTML=`${icon("copy",15)} コピー`;b.classList.remove("done","stamp-pop")},1800)});
+  const cur=()=>entries.find(x=>x.id===currentId);
+  $("#stkChibi").onclick=()=>{const x=cur();x.deco=x.deco||[];
+    x.deco=x.deco.includes("chibi")?x.deco.filter(d=>d!=="chibi"):[...x.deco,"chibi"];save();openDetail(x.id)};
+  $("#stkDeco").onclick=()=>{const x=cur();x.deco=x.deco||[];
+    const kinds=["heart","spark","barcode"];
+    const next=kinds.find(k=>!x.deco.includes(k));
+    if(next)x.deco.push(next);else x.deco=x.deco.filter(d=>!kinds.includes(d));
+    save();openDetail(x.id)};
+  $("#stkText").onclick=()=>{const x=cur();
+    const t=prompt("ステッカーの文字を入れてね","PROMPT!");
+    if(t===null)return;x.deco=(x.deco||[]).filter(d=>!d.startsWith("text:"));
+    if(t.trim())x.deco.push("text:"+t.trim().slice(0,14));
+    save();openDetail(x.id)};
+  $("#stkClear").onclick=()=>{const x=cur();x.deco=[];save();openDetail(x.id)};
+  $("#dActions").innerHTML=e.trash?`
+    <button class="btn blue" id="actRestore">${icon("back",17,"#fff")} 保管庫に戻す</button>
+    <button class="btn danger" id="actPurge">${icon("trash",17,RED)} 完全に消す</button>`:`
+    <button class="btn red" id="actEdit">${icon("edit",17,"#fff")} EDIT</button>
+    <button class="btn blue" id="actCopyAll">${icon("copy",17,"#fff")} COPY ALL</button>
+    <button class="btn yellow" id="actMix">${icon("mix",19)} MIX</button>
+    <button class="btn" id="actDup">${icon("dup",17,BLUE)} DUPLICATE</button>
+    <button class="btn danger" id="actTrash">${icon("trash",17,RED)} DELETE</button>`;
+  const on=(id,fn)=>{const el=$(id);if(el)el.onclick=fn};
+  on("#actEdit",()=>openEditor(e));
+  on("#actCopyAll",()=>{e.used++;save();addLog(`COPY ALL: ${e.title}`);
+    copyText(e.sections.map(s=>s.text).join("\n\n"),"まとめてコピーしたよ")});
+  on("#actMix",()=>{mixA=e.id;closeDetail();view.screen="mix";render();window.scrollTo({top:0})});
+  on("#actDup",()=>{
+    const copy=JSON.parse(JSON.stringify(e));
+    copy.id=uid();copy.no=Math.max(0,...entries.map(x=>x.no))+1;
+    copy.title=e.title+"（複製）";copy.created=copy.updated=Date.now();copy.used=0;
+    entries.unshift(copy);save();addLog(`DUPLICATE: ${e.title}`);render();openDetail(copy.id);
+    toast("複製したよ")});
+  on("#actTrash",()=>{e.trash=true;save();addLog(`DELETE: ${e.title}`);closeDetail();render();toast("ゴミ箱へ入れたよ")});
+  on("#actRestore",()=>{e.trash=false;save();addLog(`RESTORE: ${e.title}`);closeDetail();render();toast("保管庫に戻したよ")});
+  on("#actPurge",()=>{if(confirm(`「${e.title}」を完全に消す？戻せないよ`)){
+    entries=entries.filter(x=>x.id!==e.id);save();addLog(`PURGE: ${e.title}`);closeDetail();render();toast("完全に消したよ")}});
+  $("#detailOv").classList.add("open");
+  $("#dBody").scrollTop=0;
+  document.body.style.overflow="hidden";
+}
+function closeDetail(){$("#detailOv").classList.remove("open");document.body.style.overflow="";currentId=null}
+$("#dClose").innerHTML=icon("close",20,PAPER);
+$("#dClose").onclick=closeDetail;
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape"){closeDetail();
+  $("#editModal").classList.remove("open")}});
+</script>
+
+<script>
+/* MIX ROOM */
+function mixSections(a,b){
+  const secs=[
+    {label:"MIX PROMPT",text:[...a.sections,...b.sections]
+      .filter(s=>!/negative/i.test(s.label)).map(s=>s.text).join(", ")},
+    ...[...a.sections,...b.sections].filter(s=>/negative/i.test(s.label))
+      .map((s,i)=>({label:"NEGATIVE "+(i+1),text:s.text}))];
+  return secs;
+}
+function trayHTML(slot,label,color,selectedId){
+  const a=alive();
+  const e=a.find(x=>x.id===selectedId);
+  return `<div class="paper-card tray">
+    <span class="tray-lab mono" style="background:${color}">SPECIMEN ${slot} — 素材${slot}</span>
+    <select data-tray="${slot}" aria-label="素材${slot}を選ぶ">
+      <option value="">資料を選ぶ</option>
+      ${a.map(x=>`<option value="${x.id}" ${x.id===selectedId?"selected":""}>No.${pad(x.no)} ${esc(x.title)}</option>`).join("")}
+    </select>
+    <div class="tray-art">${e?artHTML(e):`<div class="ph" style="background:${PAPER}">${icon("hex",84,"#C9C2AE")}</div>`}</div>
+    <div class="tray-name">${e?esc(e.title):"未選択"}</div>
+    <div class="tray-meta">${e?`${CATS[e.cat].en} ／ ${esc(e.folder||"未分類")} ／ ${totalChars(e)}文字`:"トレイに資料を置いてね"}</div>
+    <button class="minibtn" data-random="${slot}" style="margin-top:14px">${icon("random",17)} ランダム</button>
+  </div>`;
+}
+function renderMix(){
+  const a=alive().find(x=>x.id===mixA),b=alive().find(x=>x.id===mixB);
+  const preview=(a&&b)?mixSections(a,b):null;
+  return `
+  ${secLabel("MIX ROOM","実験室 — 資料を組み合わせる")}
+  <div class="mix-stage">
+    ${trayHTML("A","A",BLUE,mixA)}
+    <div class="mix-core">
+      <div class="core-shape">${icon("mix",92)}</div>
+      <button class="btn yellow" id="mixRandomBoth">${icon("random",18)} RANDOM MIX</button>
+      <div class="mono" style="font-size:10px;letter-spacing:.26em;font-weight:900;color:var(--muted)">EXPERIMENT No.01</div>
+    </div>
+    ${trayHTML("B","B",RED,mixB)}
+  </div>
+  <div class="paper-card mix-preview">
+    <div class="tape"></div>
+    <h3 style="font-size:20px;font-weight:900;letter-spacing:.1em">MIX PREVIEW</h3>
+    <div class="mono" style="font-size:10.5px;letter-spacing:.24em;color:var(--muted);font-weight:900;margin-top:4px">
+      ${a&&b?`${esc(a.title)} × ${esc(b.title)}`:"素材AとBを選ぶと、ここに合成結果が出るよ"}</div>
+    ${preview?`<div class="mp-body mono">${esc(preview.map(s=>`[${s.label}]\n${s.text}`).join("\n\n"))}</div>
+    <div style="display:flex;gap:11px;flex-wrap:wrap;margin-top:17px">
+      <button class="btn red" id="mixSave">${icon("save",18,"#fff")} 新しい資料として保存</button>
+      <button class="btn blue" id="mixCopy">${icon("copy",17,"#fff")} プレビューをコピー</button>
+    </div>`:""}
+  </div>`;
+}
+function bindMix(){
+  $$("[data-tray]").forEach(sel=>sel.onchange=()=>{
+    if(sel.dataset.tray==="A")mixA=sel.value;else mixB=sel.value;render()});
+  $$("[data-random]").forEach(btn=>btn.onclick=()=>{
+    const a=alive();if(!a.length)return;
+    const pick=a[Math.floor(Math.random()*a.length)].id;
+    if(btn.dataset.random==="A")mixA=pick;else mixB=pick;render()});
+  const rb=$("#mixRandomBoth");
+  if(rb)rb.onclick=()=>{const a=alive();if(a.length<2){toast("資料が2件以上必要だよ");return}
+    mixA=a[Math.floor(Math.random()*a.length)].id;
+    do{mixB=a[Math.floor(Math.random()*a.length)].id}while(mixB===mixA);
+    render()};
+  const a=alive().find(x=>x.id===mixA),b=alive().find(x=>x.id===mixB);
+  const sv=$("#mixSave");
+  if(sv&&a&&b)sv.onclick=()=>{
+    const merged={id:uid(),no:Math.max(0,...entries.map(x=>x.no))+1,
+      title:`${a.title} × ${b.title}`,sub:[a.sub,b.sub].filter(Boolean).join(" × "),
+      cat:a.cat===b.cat?a.cat:"duo",folder:a.folder||b.folder,
+      tags:[...new Set([...a.tags,...b.tags])].slice(0,8),
+      memo:`MIX元：${a.title} ＋ ${b.title}`,img:a.img,chibi:a.chibi,
+      fav:false,used:0,trash:false,deco:[...(a.deco||[])],
+      created:Date.now(),updated:Date.now(),sections:mixSections(a,b)};
+    entries.unshift(merged);save();addLog(`MIX: ${a.title} × ${b.title}`);render();
+    openDetail(merged.id);toast("MIXした新しい資料を登録したよ")};
+  const cp=$("#mixCopy");
+  if(cp&&a&&b)cp.onclick=()=>copyText(mixSections(a,b).map(s=>s.text).join("\n\n"),"MIXプレビューをコピーしたよ");
+}
+
+/* SETTINGS */
+function renderSettings(){
+  const trashCount=entries.filter(e=>e.trash).length;
+  return `
+  ${secLabel("SETTINGS","設定・保管庫の管理")}
+  <div class="set-grid">
+    <div class="paper-card set-card">
+      <h3 class="mono">BACKUP — バックアップ</h3>
+      <p>保管中の資料ぜんぶをファイルに保存するよ。機種変更やブラウザのデータ削除に備えて、ときどき保存しておくのがおすすめ。</p>
+      <button class="btn blue" id="exportBtn">${icon("save",18,"#fff")} バックアップ保存</button>
+    </div>
+    <div class="paper-card set-card">
+      <h3 class="mono">RESTORE — 読み込み</h3>
+      <p>バックアップファイルから資料を読み込むよ。今の保管庫は読み込んだ内容に置き換わるから注意してね。</p>
+      <button class="btn" id="importBtn">${icon("archive",18)} バックアップを読み込む</button>
+    </div>
+    <div class="paper-card set-card">
+      <h3 class="mono">TRASH — ゴミ箱</h3>
+      <p>ゴミ箱の中に ${trashCount} 件あるよ。開いて「保管庫に戻す」で復活できるよ。</p>
+      <button class="btn" id="openTrash">${icon("trash",18,RED)} ゴミ箱を開く</button>
+    </div>
+    <div class="paper-card set-card">
+      <h3 class="mono">OFFICIAL PALETTE — 公式カラー</h3>
+      <div class="swatches">
+        <div style="background:${RED};color:#fff">RED</div>
+        <div style="background:${BLUE};color:#fff">BLUE</div>
+        <div style="background:${YELLOW}">YELLOW</div>
+        <div style="background:${PAPER}">PAPER</div>
+        <div style="background:${BLACK};color:${PAPER}">BLACK</div>
+      </div>
+      <p>RETRO FORENSIC ARCHIVE。アイコンは絵文字じゃなく、円・正方形・三角形・六角形を組み合わせた図形だけで作ってるよ。</p>
+    </div>
+  </div>`;
+}
+function bindSettings(){
+  $("#exportBtn").onclick=()=>{
+    const blob=new Blob([JSON.stringify({app:"retro-forensic-archive",version:2,entries},null,2)],
+      {type:"application/json"});
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download=`prompt-vault-backup-${fmtDate(Date.now()).replaceAll("/","")}.json`;
+    a.click();URL.revokeObjectURL(a.href);
+    addLog("BACKUP EXPORT");toast("バックアップを保存したよ")};
+  $("#importBtn").onclick=()=>$("#importFile").click();
+  $("#openTrash").onclick=()=>{view.screen="archive";view.trash=true;view.favOnly=false;render();window.scrollTo({top:0})};
+}
+$("#importFile").onchange=ev=>{
+  const f=ev.target.files[0];ev.target.value="";if(!f)return;
+  f.text().then(t=>{
+    const data=JSON.parse(t);
+    const list=Array.isArray(data)?data:data.entries;
+    if(!Array.isArray(list)||!list.length||!list[0].title)throw new Error("bad");
+    if(!confirm(`バックアップの${list.length}件で今の保管庫を置き換える？`))return;
+    entries=list;save();addLog(`BACKUP IMPORT: ${list.length}件`);render();toast("読み込んだよ");
+  }).catch(()=>toast("このファイルは読み込めなかったよ"))};
+
+/* editor */
+function secEditHTML(s){
+  return `<div class="sec-edit">
+    <div class="se-head"><input type="text" class="se-label" value="${esc(s.label)}" placeholder="項目名 例：BASE PROMPT">
+      <button class="minibtn del se-del">消す</button></div>
+    <textarea class="se-text" placeholder="プロンプトを貼る">${esc(s.text)}</textarea></div>`;
+}
+function bindSecEdits(){
+  $$("#secEdits .se-del").forEach(b=>b.onclick=()=>{
+    if($$("#secEdits .sec-edit").length<=1){toast("項目は最低1つ必要だよ");return}
+    b.closest(".sec-edit").remove()});
+}
+function setThumb(el,src){el.innerHTML=src?`<img src="${src}" alt="">`:"画像なし"}
+function openEditor(e){
+  editingId=e?e.id:null;
+  $("#editTitle").textContent=e?"資料を編集":"新規登録 — FILE NEW CASE";
+  $("#fTitle").value=e?e.title:"";$("#fSub").value=e?e.sub:"";
+  $("#fCat").value=e?e.cat:"chr";$("#fFolder").value=e?e.folder:"";
+  $("#fTags").value=e?e.tags.join("、"):"";$("#fMemo").value=e?e.memo:"";
+  editImg=e?e.img:"";editChibi=e?e.chibi:"";
+  setThumb($("#thumbMain"),editImg);setThumb($("#thumbChibi"),editChibi);
+  const folders=[...new Set(alive().map(x=>x.folder).filter(Boolean))];
+  $("#folderList").innerHTML=folders.map(f=>`<option value="${esc(f)}">`).join("");
+  const secs=e&&e.sections.length?e.sections:[{label:"BASE PROMPT",text:""},{label:"NEGATIVE",text:""}];
+  $("#secEdits").innerHTML=secs.map(secEditHTML).join("");
+  bindSecEdits();
+  $("#editModal").classList.add("open");
+  $("#editModal").scrollTop=0;
+}
+$("#addSec").onclick=()=>{
+  $("#secEdits").insertAdjacentHTML("beforeend",secEditHTML({label:"",text:""}));bindSecEdits()};
+$("#cancelEdit").onclick=()=>$("#editModal").classList.remove("open");
+function readImage(file,cb){
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{
+    const max=900,sc=Math.min(1,max/Math.max(img.width,img.height));
+    const cv=document.createElement("canvas");
+    cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);
+    cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+    URL.revokeObjectURL(url);
+    cb(cv.toDataURL(file.type==="image/png"?"image/png":"image/jpeg",.85))};
+  img.src=url;
+}
+$("#pickMain").onclick=()=>$("#fileMain").click();
+$("#pickChibi").onclick=()=>$("#fileChibi").click();
+$("#fileMain").onchange=ev=>{const f=ev.target.files[0];if(f)readImage(f,s=>{editImg=s;setThumb($("#thumbMain"),s)});ev.target.value=""};
+$("#fileChibi").onchange=ev=>{const f=ev.target.files[0];if(f)readImage(f,s=>{editChibi=s;setThumb($("#thumbChibi"),s)});ev.target.value=""};
+$("#clearMain").onclick=()=>{editImg="";setThumb($("#thumbMain"),"")};
+$("#clearChibi").onclick=()=>{editChibi="";setThumb($("#thumbChibi"),"")};
+$("#saveBtn").onclick=()=>{
+  const title=$("#fTitle").value.trim();
+  if(!title){toast("タイトルを入れてね");$("#fTitle").focus();return}
+  const sections=$$("#secEdits .sec-edit").map(el=>({
+    label:el.querySelector(".se-label").value.trim()||"PROMPT",
+    text:el.querySelector(".se-text").value.trim()
+  })).filter(s=>s.text);
+  if(!sections.length){toast("プロンプトの中身を入れてね");return}
+  const data={title,sub:$("#fSub").value.trim(),cat:$("#fCat").value,
+    folder:$("#fFolder").value.trim(),
+    tags:$("#fTags").value.split(/[、,，]/).map(t=>t.trim().replace(/^#/,"")).filter(Boolean),
+    memo:$("#fMemo").value.trim(),img:editImg,chibi:editChibi,sections,updated:Date.now()};
+  let target;
+  if(editingId){target=entries.find(x=>x.id===editingId);Object.assign(target,data);
+    addLog(`EDIT: ${title}`)}
+  else{target=Object.assign({id:uid(),no:Math.max(0,...entries.map(x=>x.no))+1,
+    fav:false,used:0,trash:false,deco:[],created:Date.now()},data);
+    entries.unshift(target);addLog(`NEW CASE: ${title}`)}
+  save();render();
+  $("#editModal").classList.remove("open");
+  openDetail(target.id);
+  toast(editingId?"直したよ":"登録したよ");
+};
+
+/* render root */
+function render(){
+  renderNav();
+  const app=$("#app");
+  if(view.screen==="home"){app.innerHTML=`<div class="view on">${renderHome()}</div>`;bindHome()}
+  else if(view.screen==="archive"){app.innerHTML=`<div class="view on">${renderArchive()}</div>`;bindArchive()}
+  else if(view.screen==="mix"){app.innerHTML=`<div class="view on">${renderMix()}</div>`;bindMix()}
+  else if(view.screen==="settings"){app.innerHTML=`<div class="view on">${renderSettings()}</div>`;bindSettings()}
+}
+$("#mastDate").textContent=`DATE: ${fmtDate(Date.now())}`;
+render();
+</script>
+</body>
+</html>
