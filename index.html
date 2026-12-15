@@ -522,6 +522,15 @@ img{max-width:100%}
 .sp-sub,.sp-no{white-space:nowrap}
 .spine{padding-top:34px}
 </style>
+
+<style>
+/* spine bottom: publisher mark + count never hidden */
+.spine::after{display:none}
+.spine.pat4::after{display:block;bottom:78px}
+.sp-sub{writing-mode:horizontal-tb;white-space:normal;text-align:center;font-size:8px;letter-spacing:.22em;line-height:1.6}
+.sp-count{position:relative;z-index:2;margin-bottom:2px;background:rgba(0,0,0,.28)}
+.spine{padding-bottom:14px}
+</style>
 <script>
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -627,14 +636,14 @@ function renderShelf(){
   entries.filter(e=>!e.trash).forEach(e=>{if(e.folder)folders[e.folder]=(folders[e.folder]||0)+1});
   const names=Object.keys(folders).sort((a,b)=>folders[b]-folders[a]);
   $("#shelf").innerHTML=names.map((f,i)=>{
-    const fs0=f.length>7?12:f.length>5?14:16, h=Math.max(196,132+f.length*(fs0+5))+((i*11)%24), col=SPINE_COLORS[i%SPINE_COLORS.length];
+    const fs0=f.length>7?12:f.length>5?14:16, h=Math.max(198,124+f.length*(fs0+5))+((i*11)%24), col=SPINE_COLORS[i%SPINE_COLORS.length];
     const w=58+((i*13)%3)*7, light=["#e8e0c8","#d9a441"].includes(col);
     const fs=fs0;
     return `<button class="spine pat${i%5} ${view.folder===f?"on":""}" data-folder="${esc(f)}"
       style="height:${h}px;width:${w}px;background:${col};${light?"color:#26241f":""}">
       <span class="sp-no mono">${String(i+1).padStart(3,"0")}</span>
       <span class="sp-name" style="font-size:${fs}px">${esc(f)}</span>
-      <span class="sp-sub mono">PANDA BUNKO</span>
+      <span class="sp-sub mono">PANDA<br>BUNKO</span>
       <span class="sp-count mono">${String(folders[f]).padStart(2,"0")}</span></button>`;
   }).join("")||`<div style="color:var(--muted);font-size:13px;padding:14px 4px">フォルダはまだないよ。編集でフォルダ名を入れると本棚に並ぶよ。</div>`;
   $$("#shelf .spine").forEach(b=>b.onclick=()=>{
