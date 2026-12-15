@@ -515,6 +515,13 @@ img{max-width:100%}
 .cathead .count .sub{background:var(--ink);color:#fff;display:grid;place-items:center;padding:6px 12px;letter-spacing:.2em}
 .cathead .count b{display:grid;place-items:center;padding:2px 14px;color:var(--orange);font-size:24px}
 </style>
+
+<style>
+/* spine names: single vertical column, never wrap */
+.sp-name{white-space:nowrap;max-height:none;overflow:visible;letter-spacing:.14em}
+.sp-sub,.sp-no{white-space:nowrap}
+.spine{padding-top:34px}
+</style>
 <script>
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -620,9 +627,9 @@ function renderShelf(){
   entries.filter(e=>!e.trash).forEach(e=>{if(e.folder)folders[e.folder]=(folders[e.folder]||0)+1});
   const names=Object.keys(folders).sort((a,b)=>folders[b]-folders[a]);
   $("#shelf").innerHTML=names.map((f,i)=>{
-    const h=Math.max(168,104+f.length*18)+((i*11)%30), col=SPINE_COLORS[i%SPINE_COLORS.length];
+    const fs0=f.length>7?12:f.length>5?14:16, h=Math.max(196,132+f.length*(fs0+5))+((i*11)%24), col=SPINE_COLORS[i%SPINE_COLORS.length];
     const w=58+((i*13)%3)*7, light=["#e8e0c8","#d9a441"].includes(col);
-    const fs=f.length>8?13:f.length>5?15:17;
+    const fs=fs0;
     return `<button class="spine pat${i%5} ${view.folder===f?"on":""}" data-folder="${esc(f)}"
       style="height:${h}px;width:${w}px;background:${col};${light?"color:#26241f":""}">
       <span class="sp-no mono">${String(i+1).padStart(3,"0")}</span>
