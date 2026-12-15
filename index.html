@@ -353,9 +353,9 @@ footer.note{margin-top:44px;color:var(--muted);font-size:12px;line-height:1.9;te
     <div class="fgrid">
       <div class="frow"><label>種類</label>
         <select id="fCat">
-          <option value="chr">人 キャラ</option><option value="out">衣 衣装</option>
-          <option value="duo">双 二人</option><option value="cmp">構 構図</option>
-          <option value="bg">景 背景</option><option value="etc">他 その他</option>
+          <option value="chr">キャラ</option><option value="out">衣装</option>
+          <option value="duo">二人</option><option value="cmp">構図</option>
+          <option value="bg">背景</option><option value="etc">その他</option>
         </select></div>
       <div class="frow"><label>フォルダ</label><input type="text" id="fFolder" placeholder="例：カジュアル" list="folderList"><datalist id="folderList"></datalist></div>
     </div>
@@ -415,7 +415,7 @@ img{max-width:100%}
 .logo h1,.cathead h2,.receipt h3,.sheet h3{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
 .tab.on{background:var(--blue)}
 .tab.on .n{color:var(--blue)}
-.cathead .kanji{background:var(--blue);color:#f6efdd;border-radius:50%}
+.cathead .kanji{display:none}
 .cathead .count b{color:var(--orange)}
 .card{box-shadow:5px 5px 0 rgba(23,94,99,.55);border-radius:10px}
 .card .chead{background:#123f43}
@@ -549,7 +549,7 @@ function artHTML(e){
   if(e.img)return `<img src="${e.img}" alt="">`;
   const hue=e.hue??HUES[e.no%HUES.length];
   return `<div class="ph" style="background:linear-gradient(165deg,hsl(${hue} 72% 82%),hsl(${(hue+40)%360} 62% 62%))">
-    <div class="big">${CATS[e.cat].k}</div>
+    <div class="big">✦</div>
     <svg class="sil" viewBox="0 0 200 190" aria-hidden="true"><path fill="rgba(20,22,40,.55)" d="M100 12a26 26 0 1 1 0 52 26 26 0 0 1 0-52zm-34 66c8-10 20-15 34-15s26 5 34 15l14 112H52z"/></svg>
   </div>`;
 }
@@ -570,7 +570,7 @@ function visible(){
 }
 function renderTabs(){
   const alive=entries.filter(e=>!e.trash);
-  const defs=[["all","すべて",alive.length],...Object.entries(CATS).map(([k,c])=>[k,c.k+" "+c.jp,alive.filter(e=>e.cat===k).length])];
+  const defs=[["all","すべて",alive.length],...Object.entries(CATS).map(([k,c])=>[k,c.jp,alive.filter(e=>e.cat===k).length])];
   $("#tabs").innerHTML=defs.map(([k,label,n])=>
     `<button class="tab ${view.cat===k&&!view.trash?"on":""}" data-cat="${k}">${esc(label)}<span class="n">${n}</span></button>`).join("");
   $$("#tabs .tab").forEach(b=>b.onclick=()=>{view.cat=b.dataset.cat;view.trash=false;view.favOnly=false;render()});
@@ -612,7 +612,7 @@ function renderGrid(){
       <div class="art">${artHTML(e)}${isNew(e)&&!e.trash?'<div class="newburst">NEW!</div>':""}
         <button class="star ${e.fav?"on":""}" data-star="${e.id}" aria-label="FAVORITES">★</button></div>
       <div class="cbody">
-        <div class="name"><span class="cat">${CATS[e.cat].k}</span>${esc(e.sub||e.title)}${e.fav?" ★★★★★":""}</div>
+        <div class="name">${esc(e.sub||e.title)}${e.fav?" ★★★★★":""}</div>
         <div class="preview">${esc(e.sections.map(s=>s.text).join(" / "))}</div>
         <div class="meta mono"><span>No.${pad(e.no)}</span><span>USED ${e.used}</span></div>
       </div>
@@ -662,7 +662,7 @@ function openDetail(id){
   $("#dEvidence").innerHTML=`
     <div class="eh"><b>EVIDENCE</b><span class="mono">#${pad(e.no)}</span></div>
     <table>
-      <tr><td>TYPE</td><td>${c.k} ${c.en}</td></tr>
+      <tr><td>TYPE</td><td>${c.en}</td></tr>
       <tr><td>FILE</td><td>${esc(e.folder||"未分類")}</td></tr>
       <tr><td>DATE</td><td class="mono">${fmtDate(e.created)}</td></tr>
       <tr><td>USED</td><td class="mono">${e.used}</td></tr>
@@ -682,7 +682,7 @@ function openDetail(id){
     <div class="rline"></div>
     <div class="rtitle">${esc(e.title)}</div>
     ${e.sub?`<div class="rname">${esc(e.sub)}</div>`:""}
-    <div class="rcat">${c.k} ${c.jp} / ${c.en}${e.folder?" ・ "+esc(e.folder):""}</div>
+    <div class="rcat">${c.jp} / ${c.en}${e.folder?" ・ "+esc(e.folder):""}</div>
     <div class="rdash"></div>
     <div class="sec-head"><span>NO.</span><span>ITEM</span><span style="margin-left:auto">WT</span></div>
     <div class="sec-head" style="margin-top:8px"><span>${e.sections.length} SECTIONS</span>
@@ -763,7 +763,7 @@ function openMix(e){
   $("#mixHint").textContent=`「${e.title}」と混ぜる相手を選ぶと、2つを合わせた新しい保管ファイルができるよ。`;
   const others=entries.filter(x=>!x.trash&&x.id!==e.id);
   $("#mixList").innerHTML=others.length?others.map(o=>`
-    <button class="mixitem" data-mix="${o.id}"><span class="mk">${CATS[o.cat].k}</span>
+    <button class="mixitem" data-mix="${o.id}"><span class="mk">✦</span>
       <span>${esc(o.title)}<br><small style="color:var(--muted)">${CATS[o.cat].jp}${o.folder?" ・ "+esc(o.folder):""}</small></span></button>`).join("")
     :`<div class="empty">混ぜる相手がまだいないよ</div>`;
   $$("#mixList [data-mix]").forEach(b=>b.onclick=()=>{
