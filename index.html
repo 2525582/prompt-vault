@@ -427,6 +427,17 @@ h1,h2,h3{margin:0}
 <div class="toast" id="toast"></div>
 <input type="file" id="importFile" accept="application/json" hidden>
 
+
+<style>
+/* tag border: draw with layered clip shapes so the outline never breaks */
+.tagchip .tname{border:0;background:transparent;position:relative;isolation:isolate;clip-path:none}
+.tagchip .tname::before,.tagchip .tname::after{content:"";position:absolute;
+  clip-path:polygon(0 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,0 100%,9px 50%)}
+.tagchip .tname::before{inset:0;background:var(--black);z-index:-2}
+.tagchip .tname::after{inset:2.5px;background:var(--card);z-index:-1}
+.tagchip.on .tname{background:transparent}
+.tagchip.on .tname::after{background:var(--blue)}
+</style>
 <script>
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
