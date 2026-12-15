@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>プロンプト目録 — ぱんだ文庫</title>
+<title>PROMPT VAULT — ぱんだ文庫</title>
 <meta name="description" content="キャラ・衣装・構図プロンプトを目録カードみたいに保管して、項目ごとにコピーできる、ぱんだ文庫のプロンプト目録。">
 <style>
 :root{color-scheme:light;
@@ -110,9 +110,9 @@ footer.note{margin-top:44px;color:var(--muted);font-size:12px;line-height:1.9;te
 <nav class="rail" aria-label="メニュー">
   <button id="railHome" title="ホーム">⌂</button>
   <button id="railGrid" class="on" title="保管庫">▦</button>
-  <button id="railFav" title="お気に入り">★</button>
+  <button id="railFav" title="FAVORITES">★</button>
   <button id="railPlus" class="plus" title="新規追加">+</button>
-  <button id="railTrash" title="ゴミ箱" style="font-size:12px;font-weight:900">ゴミ</button>
+  <button id="railTrash" title="TRASH" style="font-size:12px;font-weight:900">ゴミ</button>
 </nav>
 
 <div class="wrap">
@@ -120,8 +120,8 @@ footer.note{margin-top:44px;color:var(--muted);font-size:12px;line-height:1.9;te
     <div class="logo">
       <div class="mark">★</div>
       <div>
-        <h1>プロンプト<em>目録</em></h1>
-        <small>ぱんだ文庫 ・ PANDA BUNKO</small>
+        <h1>PROMPT <em>VAULT</em></h1>
+        <small>ぱんだ文庫 ・ PANDA BUNKO ARCHIVE</small>
       </div>
     </div>
     <div class="spacer"></div>
@@ -152,7 +152,7 @@ footer.note{margin-top:44px;color:var(--muted);font-size:12px;line-height:1.9;te
     </select>
   </div>
 
-  <div class="shelf-label">棚 ・ しおり</div>
+  <div class="shelf-label">BOOKSHELF ・ フォルダ</div>
   <div class="shelf" id="shelf"></div>
   <div class="shelf-board"></div>
   <div class="tagrow" id="tagrow"></div>
@@ -321,7 +321,7 @@ footer.note{margin-top:44px;color:var(--muted);font-size:12px;line-height:1.9;te
         <div class="pin" style="top:-6px;right:-24%"></div>
         <div class="polaroid" id="dPolaroid"></div>
         <div class="stickerbar">
-          <div class="sl">飾りつけ ・ しおりと付箋</div>
+          <div class="sl">STICKERS ・ 飾りつけ</div>
           <div class="row">
             <button class="stkbtn" id="stkChibi"><span class="o">＋</span> ちびキャラ</button>
             <button class="stkbtn" id="stkDeco"><span class="o">★</span> デコ</button>
@@ -478,9 +478,9 @@ img{max-width:100%}
 <script>
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const CATS={chr:{k:"人",en:"CHARACTER",jp:"キャラ",lab:"目録"},out:{k:"衣",en:"OUTFIT",jp:"衣装",lab:"目録"},
-  duo:{k:"双",en:"DUO",jp:"二人",lab:"目録"},cmp:{k:"構",en:"COMPOSITION",jp:"構図",lab:"目録"},
-  bg:{k:"景",en:"BACKGROUND",jp:"背景",lab:"目録"},etc:{k:"他",en:"OTHER",jp:"その他",lab:"目録"}};
+const CATS={chr:{k:"人",en:"CHARACTER",jp:"キャラ",lab:"TARGET"},out:{k:"衣",en:"OUTFIT",jp:"衣装",lab:"CASE"},
+  duo:{k:"双",en:"DUO",jp:"二人",lab:"TARGET"},cmp:{k:"構",en:"COMPOSITION",jp:"構図",lab:"CASE"},
+  bg:{k:"景",en:"BACKGROUND",jp:"背景",lab:"CASE"},etc:{k:"他",en:"OTHER",jp:"その他",lab:"CASE"}};
 const SPINE_COLORS=["#175e63","#c73e2e","#d9a441","#2b2b30","#7a4a63","#4a6741","#8a5a33","#e8e0c8"];
 const HUES=[18,222,340,150,262,38,196,96];
 const KEY="pandaPromptVaultV1";
@@ -601,16 +601,16 @@ function renderTags(){
 function renderGrid(){
   const list=visible();
   const cat=CATS[view.cat];
-  if(view.trash){$("#catKanji").textContent="屑";$("#catTitle").textContent="ゴミ箱";$("#catSub").textContent="ゴミ箱（開くと戻せるよ）"}
-  else if(view.favOnly){$("#catKanji").textContent="★";$("#catTitle").textContent="お気に入り";$("#catSub").textContent="お気に入り"}
+  if(view.trash){$("#catKanji").textContent="屑";$("#catTitle").textContent="TRASH";$("#catSub").textContent="ゴミ箱（開くと戻せるよ）"}
+  else if(view.favOnly){$("#catKanji").textContent="★";$("#catTitle").textContent="FAVORITES";$("#catSub").textContent="FAVORITES"}
   else if(cat){$("#catKanji").textContent=cat.k;$("#catTitle").textContent=cat.en;$("#catSub").textContent=cat.jp}
-  else{$("#catKanji").textContent="全";$("#catTitle").textContent="すべての目録";$("#catSub").textContent="すべての保管ファイル"}
+  else{$("#catKanji").textContent="全";$("#catTitle").textContent="ALL FILES";$("#catSub").textContent="すべての保管ファイル"}
   $("#catCount").textContent=String(list.length).padStart(3,"0");
   $("#grid").innerHTML=list.length?list.map(e=>`
     <article class="card" data-id="${e.id}">
       <div class="chead"><span class="ttl">${esc(e.title)}</span><span class="chars">${totalChars(e)}</span></div>
-      <div class="art">${artHTML(e)}${isNew(e)&&!e.trash?'<div class="newburst">新着</div>':""}
-        <button class="star ${e.fav?"on":""}" data-star="${e.id}" aria-label="お気に入り">★</button></div>
+      <div class="art">${artHTML(e)}${isNew(e)&&!e.trash?'<div class="newburst">NEW!</div>':""}
+        <button class="star ${e.fav?"on":""}" data-star="${e.id}" aria-label="FAVORITES">★</button></div>
       <div class="cbody">
         <div class="name"><span class="cat">${CATS[e.cat].k}</span>${esc(e.sub||e.title)}${e.fav?" ★★★★★":""}</div>
         <div class="preview">${esc(e.sections.map(s=>s.text).join(" / "))}</div>
@@ -649,43 +649,43 @@ function openDetail(id){
   $("#dNo").textContent=`No.${pad(e.no)} // ${e.cat.toUpperCase()}`;
   $("#dHeadTitle").textContent=e.title;
   $("#dPolaroid").innerHTML=`
-    ${isNew(e)?'<div class="burst">新着</div>':""}
-    ${e.fav?'<div class="stamp" style="top:16px;left:64px">お気に入り<small>FAVORITE</small></div>':""}
+    ${isNew(e)?'<div class="burst">NEW!</div>':""}
+    ${e.fav?'<div class="stamp" style="top:16px;left:64px">APPROVED<small>PROMPT CHECKED</small></div>':""}
     <div class="photo">${artHTML(e)}${decoHTML(e)}
       ${e.deco?.includes("chibi")?`<div class="chibi">${e.chibi?`<img src="${e.chibi}" alt="">`:`<div class="chiph">${esc((e.sub||e.title).slice(0,1))}</div>`}</div>`:""}
-      <div class="stamp round" style="right:14px;bottom:14px">ぱんだ文庫<br>所蔵<br>${pad(e.no)}</div>
+      <div class="stamp round" style="right:14px;bottom:14px">PANDA BUNKO<br>CASE<br>${pad(e.no)}</div>
     </div>
     <div class="catbadge"><div class="a">${c.en}</div><div class="b">${esc(e.sub||e.title)}</div></div>
     <div class="cap"><span class="lab">${c.lab}${e.cat==="chr"||e.cat==="duo"?" ♂♀":""}</span><span class="nm">${esc(e.sub||e.title)}</span></div>`;
   $("#dMemo").innerHTML=`<span class="lab">${c.lab}</span><span class="nm">${esc(e.sub||e.title)}</span>
     <p>${esc(e.memo||"メモはまだありません（編集で書けます）")}</p>`;
   $("#dEvidence").innerHTML=`
-    <div class="eh"><b>所蔵票</b><span class="mono">#${pad(e.no)}</span></div>
+    <div class="eh"><b>EVIDENCE</b><span class="mono">#${pad(e.no)}</span></div>
     <table>
-      <tr><td>種類</td><td>${c.k} ${c.en}</td></tr>
-      <tr><td>棚</td><td>${esc(e.folder||"未分類")}</td></tr>
-      <tr><td>登録日</td><td class="mono">${fmtDate(e.created)}</td></tr>
-      <tr><td>使用</td><td class="mono">${e.used}</td></tr>
+      <tr><td>TYPE</td><td>${c.k} ${c.en}</td></tr>
+      <tr><td>FILE</td><td>${esc(e.folder||"未分類")}</td></tr>
+      <tr><td>DATE</td><td class="mono">${fmtDate(e.created)}</td></tr>
+      <tr><td>USED</td><td class="mono">${e.used}</td></tr>
     </table>`;
   $("#dTags").innerHTML=e.tags.map(t=>`<span class="dtag">#${esc(t)}</span>`).join("");
   $("#dReceipt").innerHTML=`
     <div class="clip"><svg width="26" height="52" viewBox="0 0 26 52"><path d="M19 44V14a6 6 0 0 0-12 0v26a9 9 0 0 0 18 0V16" fill="none" stroke="#8b93a7" stroke-width="3.4" stroke-linecap="round"/></svg></div>
-    <h3>プロンプト目録</h3>
-    <div class="rsub">ぱんだ文庫 ・ 所蔵カード ・ いつでも開架</div>
+    <h3>PROMPT VAULT</h3>
+    <div class="rsub">PANDA BUNKO ・ ARCHIVE CARD ・ OPEN 24H</div>
     <div class="rmeta mono">
-      <div><span class="k">登録日</span><span class="dots"></span><span class="v">${fmtDate(e.created)}</span>
-           <span class="k">時刻</span><span class="dots"></span><span class="v">${fmtTime(e.created)}</span></div>
-      <div><span class="k">番号</span><span class="dots"></span><span class="v">${e.cat.toUpperCase()}-${e.no}</span>
-           <span class="k">司書</span><span class="dots"></span><span class="v">ぱんだ</span></div>
-      <div><span class="k">目録番号</span><span class="dots"></span><span class="v">No.${pad(e.no)}</span></div>
+      <div><span class="k">DATE</span><span class="dots"></span><span class="v">${fmtDate(e.created)}</span>
+           <span class="k">TIME</span><span class="dots"></span><span class="v">${fmtTime(e.created)}</span></div>
+      <div><span class="k">REG</span><span class="dots"></span><span class="v">${e.cat.toUpperCase()}-${e.no}</span>
+           <span class="k">CASHIER</span><span class="dots"></span><span class="v">ぱんだ</span></div>
+      <div><span class="k">RECEIPT</span><span class="dots"></span><span class="v">No.${pad(e.no)}</span></div>
     </div>
     <div class="rline"></div>
     <div class="rtitle">${esc(e.title)}</div>
     ${e.sub?`<div class="rname">${esc(e.sub)}</div>`:""}
     <div class="rcat">${c.k} ${c.jp} / ${c.en}${e.folder?" ・ "+esc(e.folder):""}</div>
     <div class="rdash"></div>
-    <div class="sec-head"><span>番号</span><span>項目</span><span style="margin-left:auto">文字数</span></div>
-    <div class="sec-head" style="margin-top:8px"><span>${e.sections.length} 項目</span>
+    <div class="sec-head"><span>NO.</span><span>ITEM</span><span style="margin-left:auto">WT</span></div>
+    <div class="sec-head" style="margin-top:8px"><span>${e.sections.length} SECTIONS</span>
       <button id="openAll">▾ ぜんぶ開く</button></div>
     ${e.sections.map((s,i)=>`
       <div class="section" data-sec="${i}">
@@ -698,7 +698,7 @@ function openDetail(id){
         </div>
         <div class="sbody mono">${esc(s.text)}</div>
       </div>`).join("")}
-    <div class="rfoot">✦ ぱんだ文庫 ✦</div>`;
+    <div class="rfoot">✦ PANDA BUNKO ARCHIVE ✦</div>`;
   $("#openAll").onclick=()=>{
     const secs=$$("#dReceipt .section"), allOpen=secs.every(s=>s.classList.contains("open"));
     secs.forEach(s=>s.classList.toggle("open",!allOpen));
