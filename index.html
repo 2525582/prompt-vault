@@ -555,14 +555,14 @@ if(!localStorage.getItem("pandaPromptVaultPreset100V1")){
 /* one-time backfill: attach hosted outfit images to preset entries that
    were already added before the images existed. Never overwrites an image
    the user set themselves. */
-if(!localStorage.getItem("pandaPromptVaultPresetImgV1")){
+if(!localStorage.getItem("pandaPromptVaultPresetImgV2")){
   let changed=false;
   entries.forEach(e=>{
     const code=String(e.id||"").replace(/^preset-/,"");
     if(PRESET_IMG.has(code)&&!e.img){e.img="images/preset/"+code+".jpg";changed=true}
   });
   if(changed)save();
-  localStorage.setItem("pandaPromptVaultPresetImgV1","1");
+  localStorage.setItem("pandaPromptVaultPresetImgV2","1");
 }
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(entries))}
